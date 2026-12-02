@@ -13,35 +13,24 @@ import {
   AuditLog,
   AuthSession,
   InstallmentPlan,
-  InstallmentMilestone,
 } from '../types';
-import confetti from 'canvas-confetti';
 import {
   Send,
   ShieldCheck,
-  Zap,
   ArrowRight,
   Clock,
-  DollarSign,
   AlertTriangle,
   CheckCircle2,
   RefreshCw,
   Download,
-  Activity,
-  History,
   Info,
-  Layers,
   Lock,
-  Home as HomeIcon,
-  HelpCircle,
   ChevronDown,
   ChevronUp,
   User,
-  Key,
   Eye,
   EyeOff,
   Check,
-  Globe,
   RotateCcw,
   X,
   LogOut,
@@ -575,12 +564,6 @@ export default function Home({
     try {
       const res = await api.confirmTransfer(transferId, confirmationToken, true, pin);
 
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-      });
-
       setActiveDraft(null);
 
       const transferStatus = res?.status || res?.transfer?.status || 'CONFIRMED';
@@ -775,7 +758,6 @@ export default function Home({
         });
       }
       setShowDepositModal(false);
-      confetti({ particleCount: 75, spread: 60, origin: { y: 0.6 } });
       showNotification(`Successfully deposited ${Number(depositAmount).toLocaleString()} BDT via Sandbox Card.`, 'success');
 
       setMessages((prev) => [
@@ -1177,7 +1159,7 @@ export default function Home({
 
                     <div className="flex items-center justify-between text-xs text-[#4B5565] pt-1">
                       <span className="flex items-center gap-1.5">
-                        <Lock className="w-3.5 h-3.5 text-[#0F766E]" strokeWidth={1.5} />
+                        <Lock className="w-4 h-4 text-[#0F766E]" strokeWidth={1.5} />
                         <span>Human 2FA required before debit</span>
                       </span>
                       <span className="font-mono text-[#6B7487]">DRAFT tier</span>
@@ -1423,7 +1405,7 @@ export default function Home({
                                       <div className="flex justify-between">
                                         <span className="text-[#6B7487]">Settlement speed</span>
                                         <span className="font-medium text-[#111827] flex items-center gap-1 tabular-figures">
-                                          <Clock className="w-3.5 h-3.5 text-[#6B7487]" strokeWidth={1.5} />
+                                          <Clock className="w-4 h-4 text-[#6B7487]" strokeWidth={1.5} />
                                           {route.speedHours} hours
                                         </span>
                                       </div>
@@ -1472,7 +1454,7 @@ export default function Home({
                                     }
                                   >
                                     <span>Prepare draft</span>
-                                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                                   </button>
                                 </div>
                               );
@@ -1659,7 +1641,7 @@ export default function Home({
                                       </div>
                                     ) : (
                                       <div className="text-xs text-[#16A34A] mb-2 flex items-center gap-1.5">
-                                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                                        <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                                         <span>Within {boundaries.perTransferLimit.toLocaleString()} {boundaries.defaultCurrency} cap</span>
                                       </div>
                                     )}
@@ -1671,7 +1653,7 @@ export default function Home({
                                     className="w-full mt-1 h-8 px-3 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors duration-150 ease-unslop"
                                   >
                                     <span>Draft milestone {m.installmentNumber}</span>
-                                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                                   </button>
                                 </div>
                               ))}
@@ -1732,7 +1714,7 @@ export default function Home({
                     className="h-8 px-3 rounded-lg bg-white border border-[#0F766E]/40 hover:bg-[#ECEFF4] text-[#0F766E] whitespace-nowrap transition-colors duration-150 ease-unslop font-medium flex items-center gap-1.5"
                     onClick={() => setShowInvoiceModal(true)}
                   >
-                    <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <Upload className="w-4 h-4" strokeWidth={1.5} />
                     <span>Scan invoice</span>
                   </button>
                   <button
@@ -1935,7 +1917,7 @@ export default function Home({
                     onClick={handleResetSandbox}
                     title="Reset sandbox database"
                   >
-                    <RefreshCw className="w-3.5 h-3.5 text-[#6B7487] shrink-0" strokeWidth={1.5} />
+                    <RefreshCw className="w-4 h-4 text-[#6B7487] shrink-0" strokeWidth={1.5} />
                     <span className="truncate">Reset data</span>
                   </button>
                   <button
@@ -1943,7 +1925,7 @@ export default function Home({
                     onClick={handleExportLogs}
                     title="Export audit evidence JSON"
                   >
-                    <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                    <Download className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                     <span className="truncate">Export JSON</span>
                   </button>
                 </div>
@@ -2145,7 +2127,7 @@ export default function Home({
                                   className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#111827] bg-[#ECEFF4] hover:bg-[#E2E8F0] rounded-md transition-colors duration-150 ease-unslop"
                                   title="View PDF settlement receipt"
                                 >
-                                  <FileText className="w-3.5 h-3.5 text-[#6B7487]" strokeWidth={1.5} />
+                                  <FileText className="w-4 h-4 text-[#6B7487]" strokeWidth={1.5} />
                                   <span>Receipt</span>
                                 </button>
                               )}
@@ -2156,7 +2138,7 @@ export default function Home({
                                   className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#DC2626] bg-[#FEF2F2] hover:bg-[#FEE2E2] rounded-md transition-colors duration-150 ease-unslop disabled:opacity-50"
                                   title="Execute Saga rollback"
                                 >
-                                  <RotateCcw className={`w-3.5 h-3.5 ${rollingBackId === tx.id ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+                                  <RotateCcw className={`w-4 h-4 ${rollingBackId === tx.id ? 'animate-spin' : ''}`} strokeWidth={1.5} />
                                   <span>{rollingBackId === tx.id ? 'Rolling back...' : 'Rollback'}</span>
                                 </button>
                               ) : tx.status === 'PENDING_CONFIRMATION' ? (
@@ -2166,7 +2148,7 @@ export default function Home({
                                   className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#92400E] bg-[#FEF3C7] hover:bg-[#FDE68A] rounded-md transition-colors duration-150 ease-unslop disabled:opacity-50"
                                   title="Cancel transfer draft"
                                 >
-                                  <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                  <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
                                   <span>Cancel</span>
                                 </button>
                               ) : (
@@ -2228,7 +2210,7 @@ export default function Home({
                   className="h-9 px-3 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 ease-unslop"
                   onClick={handleExportLogs}
                 >
-                  <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <Download className="w-4 h-4" strokeWidth={1.5} />
                   <span>Export</span>
                 </button>
               </div>
@@ -2569,7 +2551,7 @@ export default function Home({
                     }}
                     className="inline-flex items-center gap-1 text-xs text-[#E5E7EB] hover:text-white transition-colors duration-150 ease-unslop"
                   >
-                    <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <Copy className="w-4 h-4" strokeWidth={1.5} />
                     <span>{copiedHash ? 'Copied' : 'Copy hash'}</span>
                   </button>
                 </div>
@@ -2645,11 +2627,11 @@ export default function Home({
 
                 <div className="flex justify-between items-end text-xs">
                   <div>
-                    <div className="text-[11px] text-[#85858B]">Cardholder</div>
+                    <div className="text-xs text-[#85858B]">Cardholder</div>
                     <div className="font-medium text-[#EDEDED] mt-0.5">{depositCardHolder || account?.studentName || 'Mir Eashan Zaman'}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[11px] text-[#85858B]">Expires</div>
+                    <div className="text-xs text-[#85858B]">Expires</div>
                     <div className="font-mono font-medium text-[#EDEDED] mt-0.5 tabular-figures">{depositExpiry || '12/28'}</div>
                   </div>
                 </div>
