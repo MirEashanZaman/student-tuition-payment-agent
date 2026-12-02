@@ -289,6 +289,11 @@ export class AgentController {
     }
   }
 
+  @Get('health')
+  async getHealth() {
+    return await this.db.getHealthStatus();
+  }
+
   @UseGuards(JwtAuthGuard, PermissionTierGuard, StudentScopeGuard)
   @RequirePermissionTier(PermissionTier.READ_ONLY)
   @Post('chat')
@@ -670,6 +675,13 @@ export class AgentController {
     }
     const lim = this.parseAuditLimit(limit);
     return await this.db.getAuditLogsByAccountId(account.id, lim, tier, status);
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionTierGuard)
+  @RequirePermissionTier(PermissionTier.READ_ONLY)
+  @Get('audit/verify')
+  async verifyAuditChain() {
+    return await this.db.verifyAuditChain();
   }
 
   @UseGuards(JwtAuthGuard, PermissionTierGuard)
