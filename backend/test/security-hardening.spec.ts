@@ -729,6 +729,117 @@ describe('API rate limiting', () => {
       expect(secondBody.transferId).toBe(firstBody.transferId);
     });
 
+    it('rejects malformed Idempotency-Key headers with HTTP 400', async () => {
+      const response = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': 'bad key!',
+        },
+        body: JSON.stringify({
+          routeId: 'route-edupay-prime',
+          amountUsd: 100,
+          recipientUniversity: 'University of Toronto',
+        }),
+      });
+      expect(response.status).toBe(400);
+    });
+
+    it('rejects excessive installment counts to prevent resource exhaustion', async () => {
+      const response = await fetch(`${baseUrl}/routes/installments`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          totalAmountUsd: 5000,
+          numInstallments: 5000,
+        }),
+      });
+      expect(response.status).toBe(400);
+    });
+
+    it('fails closed on clearing webhooks in production when WEBHOOK_SECRET is unset', async () => {
+      const prevEnv = process.env.NODE_ENV;
+      const prevSecret = process.env.WEBHOOK_SECRET;
+      process.env.NODE_ENV = 'production';
+      delete process.env.WEBHOOK_SECRET;
+      try {
+        const response = await fetch(`${baseUrl}/webhooks/bank-clearing`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-webhook-secret': 'sandbox_webhook_secret',
+          },
+          body: JSON.stringify({
+            transferId: 'tx-fake-001',
+            status: 'SETTLED',
+          }),
+        });
+        expect(response.status).toBe(403);
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+        if (prevSecret !== undefined) {
+          process.env.WEBHOOK_SECRET = prevSecret;
+        }
+      }
+    });
+
+    it('strips password_hash from sandbox export-logs response', async () => {
+      const response = await fetch(`${baseUrl}/sandbox/export-logs`, {
+        headers: { Authorization: `Bearer ${tokenFor('STU-ADMIN', 'ADMIN')}` },
+      });
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.accountSummary).toBeDefined();
+      expect(data.accountSummary.password_hash).toBeUndefined();
+    });
+
+    it('requires step-up 2FA PIN in production and rejects omitted PIN on transfer confirmation', async () => {
+      const draftRes = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          routeId: 'route-edupay-prime',
+          amountUsd: 100,
+          recipientUniversity: 'University of Toronto',
+        }),
+      });
+      expect(draftRes.status).toBe(201);
+      const draft = await draftRes.json();
+
+      const prevEnv = process.env.NODE_ENV;
+      const prevBypass = process.env.ALLOW_SANDBOX_MFA_BYPASS;
+      process.env.NODE_ENV = 'production';
+      process.env.ALLOW_SANDBOX_MFA_BYPASS = 'false';
+      try {
+        const confirmRes = await fetch(`${baseUrl}/transfers/${draft.transferId}/confirm`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            confirmationToken: draft.confirmationToken,
+            userConsent: true,
+          }),
+        });
+        expect(confirmRes.status).toBe(400);
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+        if (prevBypass === undefined) {
+          delete process.env.ALLOW_SANDBOX_MFA_BYPASS;
+        } else {
+          process.env.ALLOW_SANDBOX_MFA_BYPASS = prevBypass;
+        }
+      }
+    });
+
     it('exposes /api/health and verifies cryptographic audit hash chain via /api/audit/verify', async () => {
       const healthRes = await fetch(`${baseUrl}/health`);
       expect(healthRes.status).toBe(200);
@@ -805,5 +916,20 @@ describe('API rate limiting', () => {
         process.env.TRUST_PROXY = prevTrustProxy;
       }
     }
+  });
+
+  it('enforces strict rate limits on step-up OTP issuance', () => {
+    const middleware = new ApiRateLimitMiddleware();
+    const response = makeResponse();
+    const next = jest.fn() as NextFunction;
+    const request = makeRequest('/api/auth/step-up-otp', '192.0.2.44');
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      middleware.use(request, response, next);
+    }
+    middleware.use(request, response, next);
+
+    expect(next).toHaveBeenCalledTimes(5);
+    expect(response.statusCode).toBe(429);
   });
 });

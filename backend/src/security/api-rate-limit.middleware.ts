@@ -146,14 +146,26 @@ export class ApiRateLimitMiddleware {
 
   private getPolicy(path: string): RateLimitPolicy {
     if (path === '/api/auth/login') {
-      const defaultLimit = process.env.NODE_ENV === 'test' ? 5 : 60;
+      const defaultLimit = process.env.NODE_ENV === 'test' ? 5 : 15;
       const limit = parseInt(process.env.RATE_LIMIT_LOGIN_MAX || '', 10) || defaultLimit;
       return { name: 'login', limit, windowMs: 15 * 60 * 1000 };
     }
     if (path === '/api/auth/registration' || path === '/api/auth/register') {
-      const defaultLimit = process.env.NODE_ENV === 'test' ? 10 : 30;
+      const defaultLimit = process.env.NODE_ENV === 'test' ? 10 : 15;
       const limit = parseInt(process.env.RATE_LIMIT_REGISTRATION_MAX || '', 10) || defaultLimit;
       return { name: 'registration', limit, windowMs: 15 * 60 * 1000 };
+    }
+    if (path === '/api/auth/step-up-otp') {
+      const limit = parseInt(process.env.RATE_LIMIT_OTP_MAX || '', 10) || 5;
+      return { name: 'step-up-otp', limit, windowMs: 5 * 60 * 1000 };
+    }
+    if (/^\/api\/transfers\/[^/]+\/confirm$/.test(path)) {
+      const limit = parseInt(process.env.RATE_LIMIT_CONFIRM_MAX || '', 10) || 10;
+      return { name: 'transfer-confirm', limit, windowMs: 5 * 60 * 1000 };
+    }
+    if (path === '/api/webhooks/bank-clearing') {
+      const limit = parseInt(process.env.RATE_LIMIT_WEBHOOK_MAX || '', 10) || 30;
+      return { name: 'clearing-webhook', limit, windowMs: 60 * 1000 };
     }
     if (path === '/api/chat') {
       const defaultLimit = process.env.NODE_ENV === 'test' ? 20 : 60;

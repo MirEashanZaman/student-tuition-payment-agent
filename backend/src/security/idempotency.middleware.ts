@@ -8,9 +8,12 @@ interface CachedIdempotentResponse {
   expiresAt: number;
 }
 
+const VALID_IDEMPOTENCY_KEY = /^[A-Za-z0-9_.:-]{8,128}$/;
+
 @Injectable()
 export class IdempotencyMiddleware implements NestMiddleware {
   private readonly cache = new Map<string, CachedIdempotentResponse>();
+  private readonly inFlight = new Set<string>();
   private readonly ttlMs = 15 * 60 * 1000;
   private readonly maxEntries = 5000;
 
@@ -22,8 +25,16 @@ export class IdempotencyMiddleware implements NestMiddleware {
 
     const rawKey = request.headers['idempotency-key'];
     const idempotencyKey = Array.isArray(rawKey) ? rawKey[0]?.trim() : rawKey?.trim();
-    if (!idempotencyKey || idempotencyKey.length > 128) {
+    if (!idempotencyKey) {
       next();
+      return;
+    }
+
+    if (!VALID_IDEMPOTENCY_KEY.test(idempotencyKey)) {
+      response.status(400).json({
+        statusCode: 400,
+        message: 'Invalid Idempotency-Key header format.',
+      });
       return;
     }
 
@@ -50,11 +61,32 @@ export class IdempotencyMiddleware implements NestMiddleware {
       return;
     }
 
+    if (this.inFlight.has(cacheKey)) {
+      response.status(409).json({
+        statusCode: 409,
+        message: 'A request with this Idempotency-Key is already in progress.',
+      });
+      return;
+    }
+
+    this.inFlight.add(cacheKey);
+    const release = () => {
+      this.inFlight.delete(cacheKey);
+    };
+    response.once('finish', release);
+    response.once('close', release);
+
     const originalJson = response.json.bind(response);
     response.json = ((body: unknown) => {
       if (response.statusCode >= 200 && response.statusCode < 300) {
         if (this.cache.size >= this.maxEntries) {
           this.prune(now);
+        }
+        if (this.cache.size >= this.maxEntries) {
+          const oldestKey = this.cache.keys().next().value;
+          if (oldestKey) {
+            this.cache.delete(oldestKey);
+          }
         }
         this.cache.set(cacheKey, {
           statusCode: response.statusCode,
