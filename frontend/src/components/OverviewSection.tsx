@@ -42,7 +42,7 @@ export function OverviewSection({
       <section className="bg-white border border-[#111827]/[0.08] rounded-2xl p-6 sm:p-10 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="font-mono text-xs text-[#6B7487] flex items-center gap-2">
+            <div className="font-mono text-xs text-[#525B6E] flex items-center gap-2">
               <span>BDT ──▶ USD / CNY / GBP / EUR</span>
               <span>·</span>
               <span>FinTechathon 2026</span>
@@ -85,7 +85,7 @@ export function OverviewSection({
             <div className="bg-[#F5F7FA] border border-[#111827]/[0.08] rounded-xl p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-[#111827]/[0.08] pb-4">
                 <div>
-                  <div className="text-xs text-[#6B7487]">Sample clearing quote</div>
+                  <div className="text-xs text-[#525B6E]">Sample clearing quote</div>
                   <div className="text-sm font-medium text-[#111827] mt-0.5">
                     University of Toronto
                   </div>
@@ -97,27 +97,27 @@ export function OverviewSection({
 
               <div className="flex items-center justify-between font-mono text-sm">
                 <div>
-                  <div className="text-xs text-[#6B7487]">Debit (BDT)</div>
+                  <div className="text-xs text-[#525B6E]">Debit (BDT)</div>
                   <div className="text-xl font-medium text-[#111827] mt-0.5 tabular-figures">358,457 BDT</div>
                 </div>
-                <span className="text-[#6B7487] px-2">──▶</span>
+                <span className="text-[#525B6E] px-2">──▶</span>
                 <div className="text-right">
-                  <div className="text-xs text-[#6B7487]">Tuition (USD)</div>
+                  <div className="text-xs text-[#525B6E]">Tuition (USD)</div>
                   <div className="text-xl font-medium text-[#0F766E] mt-0.5 tabular-figures">$3,000 USD</div>
                 </div>
               </div>
 
               <div className="bg-white border border-[#111827]/[0.08] rounded-lg p-3 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#6B7487]">Applied FX rate</span>
+                  <span className="text-[#525B6E]">Applied FX rate</span>
                   <span className="font-mono text-[#111827] tabular-figures">119.19 BDT / USD</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6B7487]">Rail flat fee + margin</span>
+                  <span className="text-[#525B6E]">Rail flat fee + margin</span>
                   <span className="font-mono text-[#111827] tabular-figures">350 BDT + 0.15%</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6B7487]">Estimated arrival</span>
+                  <span className="text-[#525B6E]">Estimated arrival</span>
                   <span className="font-mono text-[#111827]">24 hours · 99% reliability</span>
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function OverviewSection({
                   <Lock className="w-4 h-4 text-[#0F766E]" strokeWidth={1.5} />
                   <span>Human 2FA required before debit</span>
                 </span>
-                <span className="font-mono text-[#6B7487]">DRAFT tier</span>
+                <span className="font-mono text-[#525B6E]">DRAFT tier</span>
               </div>
             </div>
           </div>
@@ -135,23 +135,23 @@ export function OverviewSection({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 mt-8 border-t border-[#111827]/[0.08]">
           <div>
-            <div className="text-xs text-[#6B7487]">Per-transfer cap</div>
+            <div className="text-xs text-[#525B6E]">Per-transfer cap</div>
             <div className="text-lg font-medium font-mono text-[#111827] mt-1 tabular-figures">
               {boundaries.perTransferLimit.toLocaleString()} {boundaries.defaultCurrency}
             </div>
           </div>
           <div>
-            <div className="text-xs text-[#6B7487]">Daily spending limit</div>
+            <div className="text-xs text-[#525B6E]">Daily spending limit</div>
             <div className="text-lg font-medium font-mono text-[#111827] mt-1 tabular-figures">
               {boundaries.dailyLimit.toLocaleString()} {boundaries.defaultCurrency}
             </div>
           </div>
           <div>
-            <div className="text-xs text-[#6B7487]">Permission model</div>
+            <div className="text-xs text-[#525B6E]">Permission model</div>
             <div className="text-lg font-medium text-[#111827] mt-1">Tri-tier isolation</div>
           </div>
           <div>
-            <div className="text-xs text-[#6B7487]">Settlement guarantee</div>
+            <div className="text-xs text-[#525B6E]">Settlement guarantee</div>
             <div className="text-lg font-medium text-[#111827] mt-1">Saga rollback</div>
           </div>
         </div>
@@ -170,7 +170,7 @@ export function OverviewSection({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
             <div>
-              <div className="font-mono text-xs text-[#6B7487] mb-3">01 · Permissions</div>
+              <div className="font-mono text-xs text-[#525B6E] mb-3">01 · Permissions</div>
               <h3 className="text-base font-medium text-[#111827] mb-2">
                 Tri-tier permission guardrails
               </h3>
@@ -196,7 +196,7 @@ export function OverviewSection({
 
           <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
             <div>
-              <div className="font-mono text-xs text-[#6B7487] mb-3">02 · Routing</div>
+              <div className="font-mono text-xs text-[#525B6E] mb-3">02 · Routing</div>
               <h3 className="text-base font-medium text-[#111827] mb-2">
                 Multi-objective corridor scoring
               </h3>
@@ -222,7 +222,7 @@ export function OverviewSection({
 
           <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
             <div>
-              <div className="font-mono text-xs text-[#6B7487] mb-3">03 · Custody</div>
+              <div className="font-mono text-xs text-[#525B6E] mb-3">03 · Custody</div>
               <h3 className="text-base font-medium text-[#111827] mb-2">
                 Compiled limits and audit trail
               </h3>
@@ -277,9 +277,9 @@ export function OverviewSection({
                     {item.question}
                   </span>
                   {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-[#6B7487] shrink-0" strokeWidth={1.5} />
+                    <ChevronUp className="w-4 h-4 text-[#525B6E] shrink-0" strokeWidth={1.5} />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-[#6B7487] shrink-0" strokeWidth={1.5} />
+                    <ChevronDown className="w-4 h-4 text-[#525B6E] shrink-0" strokeWidth={1.5} />
                   )}
                 </button>
                 {isOpen && (
