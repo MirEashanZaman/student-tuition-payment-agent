@@ -27,7 +27,9 @@ export class HttpBankGateway implements IBankGateway {
 
   async verifyAccount(studentId: string): Promise<BankAccountVerification> {
     try {
-      const response = await this.client.get<BankAccountVerification>(`/accounts/${studentId}`);
+      const response = await this.client.get<BankAccountVerification>(
+        `/accounts/${encodeURIComponent(studentId)}`,
+      );
       return response.data;
     } catch (error) {
       const account = await this.db.getAccountByStudentId(studentId);
