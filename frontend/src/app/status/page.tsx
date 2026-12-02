@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,13 +141,16 @@ export default async function StatusPage() {
             </Link>
           </nav>
 
-          <Link
-            href="/chat"
-            className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-sm inline-flex items-center gap-2 transition-colors duration-150 ease-unslop"
-          >
-            <span>Open studio</span>
-            <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <Link
+              href="/chat"
+              className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-sm inline-flex items-center gap-2 transition-colors duration-150 ease-unslop"
+            >
+              <span>Open studio</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            </Link>
+          </div>
         </div>
       </header>
 

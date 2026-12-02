@@ -114,55 +114,50 @@ export function InstallAppButton({ onInstalled }: InstallAppButtonProps) {
 
       {showGuideModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#111827]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#111827]/50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="install-app-modal-title"
           onClick={() => setShowGuideModal(false)}
         >
           <div
-            className="w-full max-w-md bg-white border border-[#111827]/[0.1] rounded-2xl shadow-[0_16px_48px_rgba(17,24,39,0.16)] overflow-hidden"
+            className="w-full max-w-md bg-white border border-[#111827]/[0.1] rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-[#111827]/[0.08] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#111827] flex items-center justify-center shrink-0">
-                  <span className="w-3 h-3 rounded-full bg-[#0F766E] ring-2 ring-white" />
-                </div>
-                <div>
-                  <h2 id="install-app-modal-title" className="text-sm font-semibold text-[#111827]">
-                    Install Tuition Agent
-                  </h2>
-                  <p className="text-xs text-[#4B5565]">
-                    Run as a fast, standalone app on desktop or mobile
-                  </p>
-                </div>
+            <div className="px-6 py-5 border-b border-[#111827]/[0.08] flex items-start justify-between gap-3">
+              <div>
+                <h2 id="install-app-modal-title" className="text-base font-medium text-[#111827]">
+                  Install Tuition Agent
+                </h2>
+                <p className="text-xs text-[#525B6E] mt-1">
+                  Run as a standalone app on desktop or mobile
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
                 aria-label="Close install guide"
-                className="p-1.5 rounded-lg text-[#4B5565] hover:text-[#111827] hover:bg-[#ECEFF4] transition-colors"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#525B6E] hover:text-[#111827] hover:bg-[#ECEFF4] transition-colors duration-150 ease-unslop"
               >
                 <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="p-5 space-y-4 text-sm text-[#111827]">
+            <div className="p-6 space-y-4 text-sm text-[#111827]">
               {isIos ? (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#0F766E]">
                     <Smartphone className="w-4 h-4" strokeWidth={1.5} />
-                    <span>iPhone / iPad (Safari)</span>
+                    <span>iPhone and iPad (Safari)</span>
                   </div>
                   <ol className="space-y-2.5 text-xs text-[#374151] leading-relaxed">
-                    <li className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.06]">
+                    <li className="flex items-start gap-2.5 p-3 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.08]">
                       <Share className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" strokeWidth={1.5} />
                       <span>
                         1. Tap the <strong>Share</strong> button in the Safari toolbar.
                       </span>
                     </li>
-                    <li className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.06]">
+                    <li className="flex items-start gap-2.5 p-3 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.08]">
                       <PlusSquare className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" strokeWidth={1.5} />
                       <span>
                         2. Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
@@ -172,15 +167,15 @@ export function InstallAppButton({ onInstalled }: InstallAppButtonProps) {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#0F766E]">
                     <Monitor className="w-4 h-4" strokeWidth={1.5} />
-                    <span>Desktop &amp; Android (Chrome, Edge, Brave)</span>
+                    <span>Desktop and Android (Chrome, Edge, Brave)</span>
                   </div>
                   <ol className="space-y-2.5 text-xs text-[#374151] leading-relaxed">
-                    <li className="p-2.5 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.06]">
+                    <li className="p-3 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.08]">
                       1. Click the <strong>Install</strong> icon on the right side of your browser address bar, or open the browser menu (<strong>...</strong>).
                     </li>
-                    <li className="p-2.5 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.06]">
+                    <li className="p-3 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.08]">
                       2. Choose <strong>Install Tuition Agent</strong> (or <strong>Add to Home screen</strong> on mobile) and confirm.
                     </li>
                   </ol>
