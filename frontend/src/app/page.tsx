@@ -915,14 +915,14 @@ export default function Home({
         </div>
       )}
 
-      <header className="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-sm text-[#111827] px-4 sm:px-8 border-b border-[#111827]/[0.08] flex items-center">
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-sm text-[#111827] px-3 sm:px-8 border-b border-[#111827]/[0.08] flex items-center">
+        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           <button
             onClick={() => setActiveTab('home')}
-            className="flex items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-md shrink-0"
+            className="flex items-center gap-2 sm:gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-md min-w-0"
           >
-            <span className="w-2 h-2 rounded-full bg-[#0F766E]" aria-hidden="true" />
-            <span className="text-base font-medium text-[#111827] whitespace-nowrap">FinTechathon 2026</span>
+            <span className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0" aria-hidden="true" />
+            <span className="text-sm sm:text-base font-medium text-[#111827] whitespace-nowrap truncate">FinTechathon 2026</span>
           </button>
 
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 text-sm shrink-0">
@@ -990,7 +990,7 @@ export default function Home({
             </div>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle />
             <InstallAppButton onInstalled={(msg) => showNotification(msg, 'success')} />
 
@@ -999,17 +999,17 @@ export default function Home({
               <span>Sandbox</span>
             </div>
 
-            <div className="bg-[#F5F7FA] border border-[#111827]/[0.08] rounded-lg px-3 py-1.5 flex items-center text-xs shrink-0 whitespace-nowrap">
+            <div className="hidden sm:flex bg-[#F5F7FA] border border-[#111827]/[0.08] rounded-lg px-3 py-1.5 items-center text-xs shrink-0 whitespace-nowrap">
               <span className="font-mono font-medium text-[#111827] tabular-figures">
                 {account ? `${account.balance.toLocaleString()} BDT` : authSession ? 'Connecting...' : 'Signed out'}
               </span>
             </div>
 
             {authSession ? (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button
                   onClick={() => setShowTokenInspector(true)}
-                  className="h-9 px-3 rounded-lg bg-[#ECEFF4] hover:bg-[#E2E8F0] border border-[#111827]/[0.08] text-[#111827] text-xs font-mono font-medium flex items-center gap-2 transition-colors duration-150 ease-unslop whitespace-nowrap"
+                  className="h-9 px-2.5 sm:px-3 rounded-lg bg-[#ECEFF4] hover:bg-[#E2E8F0] border border-[#111827]/[0.08] text-[#111827] text-xs font-mono font-medium flex items-center gap-2 transition-colors duration-150 ease-unslop whitespace-nowrap"
                   title="Inspect JWT token session"
                 >
                   <span className="hidden md:inline">{authSession.user.studentId}</span>
@@ -1017,8 +1017,9 @@ export default function Home({
                 </button>
                 <button
                   onClick={handleLogout}
-                  className="h-9 px-3 rounded-lg text-xs font-medium text-[#4B5565] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors duration-150 ease-unslop flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                  className="h-9 px-2 sm:px-3 rounded-lg text-xs font-medium text-[#4B5565] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors duration-150 ease-unslop flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                   title="Sign out"
+                  aria-label="Sign out"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={1.5} />
                   <span className="hidden sm:inline">Sign out</span>
@@ -1027,7 +1028,7 @@ export default function Home({
             ) : (
               <button
                 onClick={() => setShowLoginModal(true)}
-                className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-sm flex items-center gap-2 transition-colors duration-150 ease-unslop shrink-0 whitespace-nowrap"
+                className="h-9 px-3 sm:px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition-colors duration-150 ease-unslop shrink-0 whitespace-nowrap"
                 id="login-modal-trigger"
               >
                 <span>Sign in</span>
