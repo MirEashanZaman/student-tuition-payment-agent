@@ -154,37 +154,38 @@ export default function RegistrationPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-[#111827] flex flex-col justify-between font-sans">
-      <header className="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-sm border-b border-[#111827]/[0.08] px-6 sm:px-8 flex items-center">
-        <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-sm border-b border-[#111827]/[0.08] px-3 sm:px-8 flex items-center">
+        <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           <Link
             href="/"
-            className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-md"
+            className="flex items-center gap-2 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-md min-w-0"
           >
-            <span className="w-2 h-2 rounded-full bg-[#0F766E]" aria-hidden="true" />
-            <span className="text-base font-medium text-[#111827]">FinTechathon 2026</span>
-            <span className="hidden sm:inline font-mono text-xs text-[#525B6E]">BDT → USD</span>
+            <span className="w-2 h-2 rounded-full bg-[#0F766E] shrink-0" aria-hidden="true" />
+            <span className="text-sm sm:text-base font-medium text-[#111827] whitespace-nowrap truncate">FinTechathon 2026</span>
+            <span className="hidden md:inline font-mono text-xs text-[#525B6E] whitespace-nowrap">BDT → USD</span>
           </Link>
 
-          <nav className="flex items-center gap-2 text-sm">
+          <nav className="flex items-center gap-1.5 sm:gap-2 text-sm shrink-0">
             <Link
               href="/"
-              className="px-3 py-2 rounded-lg text-[#4B5565] hover:text-[#111827] hover:bg-[#ECEFF4] transition-colors duration-150 ease-unslop"
+              className="hidden sm:inline-flex px-3 py-2 rounded-lg text-[#4B5565] hover:text-[#111827] hover:bg-[#ECEFF4] transition-colors duration-150 ease-unslop whitespace-nowrap"
             >
               Overview
             </Link>
             <Link
               href="/login"
-              className="px-3 py-2 rounded-lg text-[#4B5565] hover:text-[#111827] hover:bg-[#ECEFF4] transition-colors duration-150 ease-unslop"
+              className="hidden sm:inline-flex px-3 py-2 rounded-lg text-[#4B5565] hover:text-[#111827] hover:bg-[#ECEFF4] transition-colors duration-150 ease-unslop whitespace-nowrap"
             >
               Sign in
             </Link>
             <ThemeToggle />
             <Link
               href="/chat"
-              className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium inline-flex items-center gap-2 transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+              className="h-9 px-3 sm:px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 sm:gap-2 transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 whitespace-nowrap shrink-0"
             >
-              <span>Payment studio</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              <span className="sm:hidden">Studio</span>
+              <span className="hidden sm:inline">Payment studio</span>
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             </Link>
           </nav>
         </div>
