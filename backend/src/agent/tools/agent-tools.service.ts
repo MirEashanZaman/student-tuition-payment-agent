@@ -663,7 +663,7 @@ export class AgentToolsService {
       throw new BadRequestException(`Cannot confirm transfer with status "${transfer.status}". Must be PENDING_CONFIRMATION.`);
     }
 
-    if (!transfer.confirmation_token || transfer.confirmation_token !== confirmationToken) {
+    if (!transfer.confirmation_token || !this.timingSafePinEquals(confirmationToken, transfer.confirmation_token)) {
       await this.db.insertAuditLog({
         id: uuidv4(),
         event_type: 'CONFIRM_REJECTED',
