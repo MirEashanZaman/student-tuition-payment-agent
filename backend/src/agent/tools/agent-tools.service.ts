@@ -287,7 +287,7 @@ export class AgentToolsService {
     const activeStrategy = this.strategyFactory?.getStrategy(preference);
     const weights = activeStrategy
       ? activeStrategy.getWeights()
-      : { costWeight: 0.50, speedWeight: 0.30, reliabilityWeight: 0.20 };
+      : { costWeight: 0.45, speedWeight: 0.30, reliabilityWeight: 0.25 };
 
     const routeItems: RouteComparisonItem[] = rates.map((route) => {
       const cost = this.tuitionCalculator
@@ -727,13 +727,10 @@ export class AgentToolsService {
       await this.bankGateway.reserveFunds(account.student_id, transfer.source_amount_bdt);
     }
 
-    const newBalance = +(account.balance - transfer.source_amount_bdt).toFixed(2);
-    const newDailySpent = +(account.daily_spent + transfer.source_amount_bdt).toFixed(2);
-    const newAnnualSpent = +((account.annual_spent || 0) + transfer.source_amount_bdt).toFixed(2);
-
-    await this.db.updateAccountBalance(account.id, newBalance, newDailySpent, newAnnualSpent);
     const confirmedTime = new Date();
-    await this.db.updateTransferStatus(transfer.id, 'CONFIRMED', confirmedTime);
+    const { account: updatedAccount } = await this.db.confirmTransferAtomically(transfer.id, confirmedTime);
+    const newBalance = updatedAccount.balance;
+    const newDailySpent = updatedAccount.daily_spent;
 
     const auditId = uuidv4();
     const txHash = crypto
