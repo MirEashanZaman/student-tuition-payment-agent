@@ -103,8 +103,10 @@ export default function Home({
   const [transfers, setTransfers] = useState<TransferRecord[]>([]);
 
   const dailySpentPercent = useMemo(() => {
-    if (!account || !account.dailyLimit) return 0;
-    return Math.min(100, Math.round((account.dailySpent / account.dailyLimit) * 100));
+    const dailyLimit = account?.dailyLimit || 0;
+    const dailySpent = account?.dailySpent || 0;
+    if (!dailyLimit) return 0;
+    return Math.min(100, Math.round((dailySpent / dailyLimit) * 100));
   }, [account?.dailySpent, account?.dailyLimit]);
 
   const annualSpentPercent = useMemo(() => {
