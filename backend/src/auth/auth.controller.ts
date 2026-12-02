@@ -129,7 +129,7 @@ export class AuthController {
       throw new UnauthorizedException('Authenticated student session required.');
     }
     const ip = req?.ip || '127.0.0.1';
-    return await this.authService.logout(req.user.studentId, ip);
+    return await this.authService.logout(req.user.studentId, ip, token);
   }
 
   @Get('demo-credentials')
