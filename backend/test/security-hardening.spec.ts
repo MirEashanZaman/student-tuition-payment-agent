@@ -678,6 +678,71 @@ describe('API rate limiting', () => {
       const statuses = [res1.status, res2.status].sort((a, b) => a - b);
       expect(statuses).toEqual([201, 400]);
     });
+
+    it('revokes JWT tokens immediately upon logout via jti revocation', async () => {
+      const token = tokenFor('STU-2026-BDT01');
+      const beforeRes = await fetch(`${baseUrl}/accounts/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(beforeRes.status).toBe(200);
+
+      const logoutRes = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(logoutRes.status).toBe(201);
+
+      const afterRes = await fetch(`${baseUrl}/accounts/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(afterRes.status).toBe(401);
+    });
+
+    it('replays cached response for duplicate Idempotency-Key on transfer draft creation', async () => {
+      const authHeaders = {
+        Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'idem-draft-test-001',
+      };
+      const payload = JSON.stringify({
+        routeId: 'route-edupay-prime',
+        amountUsd: 100,
+        recipientUniversity: 'University of Toronto',
+      });
+
+      const first = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: payload,
+      });
+      expect(first.status).toBe(201);
+      const firstBody = await first.json();
+
+      const second = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: payload,
+      });
+      expect(second.status).toBe(201);
+      expect(second.headers.get('x-idempotent-replayed')).toBe('true');
+      const secondBody = await second.json();
+      expect(secondBody.transferId).toBe(firstBody.transferId);
+    });
+
+    it('exposes /api/health and verifies cryptographic audit hash chain via /api/audit/verify', async () => {
+      const healthRes = await fetch(`${baseUrl}/health`);
+      expect(healthRes.status).toBe(200);
+      const health = await healthRes.json();
+      expect(health.status).toBe('ok');
+
+      const verifyRes = await fetch(`${baseUrl}/audit/verify`, {
+        headers: { Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}` },
+      });
+      expect(verifyRes.status).toBe(200);
+      const verification = await verifyRes.json();
+      expect(verification.valid).toBe(true);
+      expect(verification.checkedCount).toBeGreaterThan(0);
+    });
   });
 
   it('applies an independent higher rate limit to chat requests', () => {
