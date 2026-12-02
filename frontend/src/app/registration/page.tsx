@@ -255,7 +255,7 @@ export default function RegistrationPage() {
                       <span className="text-xs font-medium text-[#111827] font-mono">
                         {corridor.code} {corridor.symbol}
                       </span>
-                      <span className="text-[11px] text-[#6B7487] truncate w-full mt-0.5">{corridor.name}</span>
+                      <span className="text-xs text-[#6B7487] truncate w-full mt-0.5">{corridor.name}</span>
                     </div>
                   ))}
                 </div>
@@ -381,7 +381,7 @@ export default function RegistrationPage() {
                   className="text-left p-3 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.08] hover:border-[#0F766E] transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   <div className="text-xs font-medium text-[#111827] truncate">{persona.name}</div>
-                  <div className="text-[11px] text-[#6B7487] font-mono mt-0.5">{persona.meta}</div>
+                  <div className="text-xs text-[#6B7487] font-mono mt-0.5">{persona.meta}</div>
                 </button>
               ))}
             </div>
