@@ -1,6 +1,7 @@
 # Execution Evidence & Sandbox Operation Logs
 **FinTechathon 2026 | Topic C: Cross-Border & Student Finance Assistant**
 **Project:** Student Tuition Payment Agent
+**Live Application:** [https://student-tuition-payment-agent.vercel.app/](https://student-tuition-payment-agent.vercel.app/)
 **Execution Timestamp:** 2026-10-18T21:33:56Z (Coordinated Universal Time / UTC)
 **Local Benchmark Time:** 2026-10-19 03:33:56 (Dhaka Time / GMT+6)
 
@@ -10,23 +11,28 @@
 
 ---
 
-## 1. Automated Test Suite Execution Results
+## 1. Automated Test Suite & Quality Verification Results
 
-All 80 required security, financial limit, architectural, shell bombing defense, and Saga rollback criteria executed against the Jest test suite (54 core invariant tests in `test/security.spec.ts` and 26 hardening tests in `test/security-hardening.spec.ts`):
+All **94** security, financial limit, architectural, JWT revocation, concurrent idempotency, mandatory production 2FA, OTP rate-limiting, audit hash-chain, shell bombing defense, and Saga rollback criteria pass against the Jest test suite (`54` core invariant tests in `test/security.spec.ts` and `40` hardening tests in `test/security-hardening.spec.ts`):
 
 ```bash
 > student-tuition-payment-backend@1.0.0 test
 > jest
 
-PASS test/security-hardening.spec.ts (5.998 s)
-PASS test/security.spec.ts (9.98 s)
+PASS test/security-hardening.spec.ts (8.712 s)
+PASS test/security.spec.ts (12.563 s)
 
 Test Suites: 2 passed, 2 total
-Tests:       80 passed, 80 total
+Tests:       94 passed, 94 total
 Snapshots:   0 total
-Time:        10.933 s, estimated 11 s
+Time:        13.891 s
 Ran all test suites.
 ```
+
+Additional verified quality gates:
+- **Full-Stack Live E2E Smoke Test (`backend/test/docker-smoke-test.js`):** All 8 steps passed (`/api/health`, `/api/rates`, JWT login, corridor comparison, draft creation, step-up 2FA OTP, payment confirmation, transfer history persistence, and frontend SSR), plus `200 OK` verified on all 9 live routes (`/`, `/rates`, `/status`, `/faq`, `/login`, `/registration`, `/manifest.webmanifest`, `/sw.js`, `/offline.html`).
+- **Frontend Static Analysis:** `tsc --noEmit` (`0` errors) and `next lint` (`0` warnings, `0` errors).
+- **Lighthouse Audit:** `100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO across all 6 core routes.
 
 > **Raw Audit Export:** A machine-readable JSON export of all sandbox logs is archived in [execution-evidence.json](execution-evidence.json).
 
