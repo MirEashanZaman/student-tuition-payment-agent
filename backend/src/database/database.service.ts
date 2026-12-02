@@ -167,6 +167,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
   details TEXT,
   status VARCHAR(30) NOT NULL,
   ip_address VARCHAR(64) DEFAULT '127.0.0.1',
+  prev_hash VARCHAR(64),
+  entry_hash VARCHAR(64),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -196,12 +198,21 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       try {
         const poolMax = parseInt(process.env.DB_POOL_MAX || '', 10) || 20;
         const idleTimeout = parseInt(process.env.DB_IDLE_TIMEOUT_MS || '', 10) || 30000;
-        const connTimeout = parseInt(process.env.DB_CONNECTION_TIMEOUT_MS || '', 10) || 3000;
+        const connTimeout = parseInt(process.env.DB_CONNECTION_TIMEOUT_MS || '', 10) || 10000;
+        const requiresSsl =
+          process.env.DB_SSL !== 'false' &&
+          (process.env.DB_SSL === 'true' ||
+            dbUrl.includes('sslmode=require') ||
+            dbUrl.includes('.render.com') ||
+            dbUrl.includes('.neon.tech') ||
+            dbUrl.includes('.railway.app') ||
+            dbUrl.includes('.supabase.co'));
         this.pool = new Pool({
           connectionString: dbUrl,
           max: poolMax,
           idleTimeoutMillis: idleTimeout,
           connectionTimeoutMillis: connTimeout,
+          ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
         });
         this.pool.on('error', (err) => {
           this.logger.error(`Unexpected idle PostgreSQL client error: ${err.message}`);
