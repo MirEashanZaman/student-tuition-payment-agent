@@ -40,6 +40,7 @@ import { OverviewSection } from '../components/OverviewSection';
 import { DashboardSection } from '../components/DashboardSection';
 import { AuditSection } from '../components/AuditSection';
 import { InstallAppButton } from '../components/InstallAppButton';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 const AppModals = dynamic(() => import('../components/AppModals'), { ssr: false });
 
@@ -988,6 +989,7 @@ export default function Home({
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
             <InstallAppButton onInstalled={(msg) => showNotification(msg, 'success')} />
 
             <div className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-[#F5F7FA] border border-[#111827]/[0.08] text-[#4B5565] text-xs font-mono whitespace-nowrap">

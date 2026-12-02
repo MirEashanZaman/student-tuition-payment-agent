@@ -17,6 +17,11 @@
 
 :root {
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
@@ -26,6 +31,104 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+html.dark body {
+  background-color: #0B1120;
+  color: #F1F5F9;
+}
+
+html.dark .bg-\[\#F5F7FA\] {
+  background-color: #0B1120 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-\[\#ECEFF4\],
+html.dark .bg-\[\#ECEFF4\]\/70,
+html.dark .hover\:bg-\[\#ECEFF4\]:hover,
+html.dark .hover\:bg-\[\#ECEFF4\]\/70:hover,
+html.dark .hover\:bg-\[\#E2E8F0\]:hover {
+  background-color: #1E293B !important;
+}
+
+html.dark .bg-\[\#F8FAFC\] {
+  background-color: #162032 !important;
+}
+
+html.dark .bg-\[\#F0FDFA\] {
+  background-color: rgba(15, 118, 110, 0.16) !important;
+}
+
+html.dark .bg-\[\#FEF2F2\],
+html.dark .hover\:bg-\[\#FEF2F2\]:hover {
+  background-color: rgba(220, 38, 38, 0.16) !important;
+}
+
+html.dark .bg-\[\#FEFCE8\],
+html.dark .bg-\[\#FFFBEB\] {
+  background-color: rgba(180, 83, 9, 0.18) !important;
+}
+
+html.dark .bg-\[\#F0FDF4\] {
+  background-color: rgba(22, 163, 74, 0.16) !important;
+}
+
+html.dark .text-\[\#111827\],
+html.dark .hover\:text-\[\#111827\]:hover {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-\[\#374151\],
+html.dark .text-\[\#4B5565\],
+html.dark .text-\[\#525B6E\],
+html.dark .text-\[\#64748B\] {
+  color: #94A3B8 !important;
+}
+
+html.dark .text-\[\#0F766E\] {
+  color: #2DD4BF !important;
+}
+
+html.dark .text-\[\#15803D\] {
+  color: #4ADE80 !important;
+}
+
+html.dark .text-\[\#B91C1C\],
+html.dark .hover\:text-\[\#B91C1C\]:hover {
+  color: #F87171 !important;
+}
+
+html.dark .text-\[\#B45309\] {
+  color: #FBBF24 !important;
+}
+
+html.dark .border-\[\#111827\]\/\[0\.06\],
+html.dark .border-\[\#111827\]\/\[0\.08\],
+html.dark .border-\[\#111827\]\/\[0\.1\],
+html.dark .border-\[\#111827\]\/\[0\.12\],
+html.dark .border-\[\#111827\]\/\[0\.16\],
+html.dark .border-\[\#E2E8F0\],
+html.dark .divide-\[\#111827\]\/\[0\.08\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(248, 250, 252, 0.1) !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: rgba(248, 250, 252, 0.14) !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B !important;
 }
 
 ::-webkit-scrollbar {
@@ -44,6 +147,14 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(17, 24, 39, 0.28);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(248, 250, 252, 0.2);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(248, 250, 252, 0.34);
 }
 
 input[type="number"]::-webkit-outer-spin-button,
