@@ -147,7 +147,10 @@ export class AuthService {
     };
   }
 
-  async logout(studentId?: string, ipAddress = '127.0.0.1') {
+  async logout(studentId?: string, ipAddress = '127.0.0.1', token?: string) {
+    if (token) {
+      this.jwtService.revokeToken(token);
+    }
     if (studentId) {
       await this.db.insertAuditLog({
         id: uuidv4(),
