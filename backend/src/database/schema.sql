@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   id VARCHAR(64) PRIMARY KEY,
   student_id VARCHAR(64) UNIQUE NOT NULL,
   student_name VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL,
   currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
   balance NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
   daily_limit NUMERIC(14, 2) NOT NULL DEFAULT 1000000.00,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS rates (
 
 CREATE TABLE IF NOT EXISTS transfers (
   id VARCHAR(64) PRIMARY KEY,
-  account_id VARCHAR(64) NOT NULL,
+  account_id VARCHAR(64) NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT,
   student_id VARCHAR(64) NOT NULL,
   recipient_university VARCHAR(255) NOT NULL,
   student_reg_number VARCHAR(100),
@@ -67,6 +67,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
   details TEXT,
   status VARCHAR(30) NOT NULL,
   ip_address VARCHAR(64) DEFAULT '127.0.0.1',
+  prev_hash VARCHAR(64),
+  entry_hash VARCHAR(64),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 

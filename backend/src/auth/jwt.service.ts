@@ -7,6 +7,7 @@ export interface JwtPayload {
   studentName: string;
   email: string;
   role: string;
+  jti?: string;
   iat?: number;
   exp?: number;
   [key: string]: any;
@@ -22,6 +23,36 @@ export interface DecodedToken {
 export class JwtService {
   private readonly defaultSecret = this.getSigningSecret();
   private readonly defaultExpiresInSeconds = parseInt(process.env.JWT_EXPIRES_IN_SECONDS || '', 10) || 86400;
+  private readonly revokedJtis = new Map<string, number>();
+
+  revokeToken(token: string): void {
+    const decoded = this.decode(token);
+    if (!decoded?.payload?.jti) return;
+    const expMs = (decoded.payload.exp || Math.floor(Date.now() / 1000) + this.defaultExpiresInSeconds) * 1000;
+    this.revokedJtis.set(decoded.payload.jti, expMs);
+    this.pruneRevoked();
+  }
+
+  isRevoked(jti?: string): boolean {
+    if (!jti) return false;
+    const expMs = this.revokedJtis.get(jti);
+    if (!expMs) return false;
+    if (Date.now() > expMs) {
+      this.revokedJtis.delete(jti);
+      return false;
+    }
+    return true;
+  }
+
+  private pruneRevoked(): void {
+    if (this.revokedJtis.size < 1000) return;
+    const now = Date.now();
+    for (const [jti, expMs] of this.revokedJtis) {
+      if (now > expMs) {
+        this.revokedJtis.delete(jti);
+      }
+    }
+  }
 
   private getSigningSecret(): string {
     const secret = process.env.JWT_SECRET;
@@ -48,6 +79,7 @@ export class JwtService {
     const now = Math.floor(Date.now() / 1000);
     const enrichedPayload: JwtPayload = {
       ...payload,
+      jti: payload.jti || crypto.randomUUID(),
       iat: now,
       exp: now + expiresInSeconds,
     };
@@ -113,6 +145,9 @@ export class JwtService {
     }
     if (payload.iat && payload.iat > now + 300) {
       throw new UnauthorizedException('JWT issued in the future.');
+    }
+    if (this.isRevoked(payload.jti)) {
+      throw new UnauthorizedException('JWT session token has been revoked. Please log in again.');
     }
 
     return payload;

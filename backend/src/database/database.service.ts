@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Pool } from 'pg';
+import * as crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -91,6 +92,8 @@ export interface AuditRecord {
   details?: string;
   status: 'SUCCESS' | 'BLOCKED' | 'FLAGGED' | 'WARNING';
   ip_address: string;
+  prev_hash?: string;
+  entry_hash?: string;
   created_at: Date;
 }
 
@@ -164,6 +167,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
   details TEXT,
   status VARCHAR(30) NOT NULL,
   ip_address VARCHAR(64) DEFAULT '127.0.0.1',
+  prev_hash VARCHAR(64),
+  entry_hash VARCHAR(64),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -193,12 +198,21 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       try {
         const poolMax = parseInt(process.env.DB_POOL_MAX || '', 10) || 20;
         const idleTimeout = parseInt(process.env.DB_IDLE_TIMEOUT_MS || '', 10) || 30000;
-        const connTimeout = parseInt(process.env.DB_CONNECTION_TIMEOUT_MS || '', 10) || 3000;
+        const connTimeout = parseInt(process.env.DB_CONNECTION_TIMEOUT_MS || '', 10) || 10000;
+        const requiresSsl =
+          process.env.DB_SSL !== 'false' &&
+          (process.env.DB_SSL === 'true' ||
+            dbUrl.includes('sslmode=require') ||
+            dbUrl.includes('.render.com') ||
+            dbUrl.includes('.neon.tech') ||
+            dbUrl.includes('.railway.app') ||
+            dbUrl.includes('.supabase.co'));
         this.pool = new Pool({
           connectionString: dbUrl,
           max: poolMax,
           idleTimeoutMillis: idleTimeout,
           connectionTimeoutMillis: connTimeout,
+          ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
         });
         this.pool.on('error', (err) => {
           this.logger.error(`Unexpected idle PostgreSQL client error: ${err.message}`);
@@ -741,6 +755,114 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     return t;
   }
 
+  async confirmTransferAtomically(
+    transferId: string,
+    confirmedAt: Date,
+  ): Promise<{ transfer: TransferRecord; account: AccountRecord }> {
+    if (!this.useMemoryStore && this.pool) {
+      const client = await this.pool.connect();
+      try {
+        await client.query('BEGIN');
+        const transferResult = await client.query(
+          'SELECT * FROM transfers WHERE id = $1 FOR UPDATE',
+          [transferId],
+        );
+        if (!transferResult.rows[0]) {
+          throw new NotFoundException(`Transfer ${transferId} not found`);
+        }
+
+        const transfer = this.formatTransfer(transferResult.rows[0]);
+        if (transfer.status !== 'PENDING_CONFIRMATION') {
+          throw new BadRequestException(
+            `Cannot confirm transfer with status "${transfer.status}". Must be PENDING_CONFIRMATION.`,
+          );
+        }
+
+        const accountResult = await client.query(
+          'SELECT * FROM accounts WHERE id = $1 FOR UPDATE',
+          [transfer.account_id],
+        );
+        if (!accountResult.rows[0]) {
+          throw new NotFoundException('Associated student account not found.');
+        }
+
+        const account = this.formatAccount(accountResult.rows[0]);
+        if (account.balance < transfer.source_amount_bdt) {
+          throw new BadRequestException(
+            `Insufficient balance. Required: ${transfer.source_amount_bdt.toLocaleString()} ${account.currency}, Available: ${account.balance.toLocaleString()} ${account.currency}.`,
+          );
+        }
+
+        const newBalance = +(account.balance - transfer.source_amount_bdt).toFixed(2);
+        const newDailySpent = +(account.daily_spent + transfer.source_amount_bdt).toFixed(2);
+        const newAnnualSpent = +((account.annual_spent || 0) + transfer.source_amount_bdt).toFixed(2);
+
+        const accountUpdate = await client.query(
+          `UPDATE accounts
+           SET balance = $1,
+               daily_spent = $2,
+               annual_spent = $3,
+               updated_at = NOW()
+           WHERE id = $4
+           RETURNING *`,
+          [newBalance, newDailySpent, newAnnualSpent, account.id],
+        );
+        const transferUpdate = await client.query(
+          `UPDATE transfers
+           SET status = 'CONFIRMED', confirmed_at = $1, updated_at = NOW()
+           WHERE id = $2
+           RETURNING *`,
+          [confirmedAt, transferId],
+        );
+
+        await client.query('COMMIT');
+        return {
+          transfer: this.formatTransfer(transferUpdate.rows[0]),
+          account: this.formatAccount(accountUpdate.rows[0]),
+        };
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+
+    const transfer = this.memoryStore.transfers.get(transferId);
+    if (!transfer) {
+      throw new NotFoundException(`Transfer ${transferId} not found`);
+    }
+    if (transfer.status !== 'PENDING_CONFIRMATION') {
+      throw new BadRequestException(
+        `Cannot confirm transfer with status "${transfer.status}". Must be PENDING_CONFIRMATION.`,
+      );
+    }
+
+    const account = this.memoryStore.accounts.get(transfer.account_id);
+    if (!account) {
+      throw new NotFoundException('Associated student account not found.');
+    }
+    if (account.balance < transfer.source_amount_bdt) {
+      throw new BadRequestException(
+        `Insufficient balance. Required: ${transfer.source_amount_bdt.toLocaleString()} ${account.currency}, Available: ${account.balance.toLocaleString()} ${account.currency}.`,
+      );
+    }
+
+    account.balance = +(account.balance - transfer.source_amount_bdt).toFixed(2);
+    account.daily_spent = +(account.daily_spent + transfer.source_amount_bdt).toFixed(2);
+    account.annual_spent = +((account.annual_spent || 0) + transfer.source_amount_bdt).toFixed(2);
+    account.updated_at = new Date();
+    this.memoryStore.accounts.set(account.id, account);
+    this.memoryStore.accounts.set(account.student_id, account);
+
+    transfer.status = 'CONFIRMED';
+    transfer.confirmed_at = confirmedAt;
+    transfer.updated_at = new Date();
+    this.memoryStore.transfers.set(transfer.id, transfer);
+
+    return { transfer, account };
+  }
+
   async rollbackTransferAndRestoreFunds(
     transferId: string,
   ): Promise<{ transfer: TransferRecord; account: AccountRecord }> {
@@ -940,31 +1062,131 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     return list;
   }
 
+  private computeAuditEntryHash(record: AuditRecord, prevHash: string): string {
+    const payload = [
+      prevHash,
+      record.id,
+      record.event_type,
+      record.permission_tier,
+      record.account_id || '',
+      record.status,
+      record.action_summary,
+    ].join('|');
+    return crypto.createHash('sha256').update(payload).digest('hex');
+  }
+
+  async getHealthStatus(): Promise<{ status: string; database: string; uptimeSeconds: number; timestamp: string }> {
+    let database = this.useMemoryStore ? 'memory-sandbox' : 'postgres';
+    if (!this.useMemoryStore && this.pool) {
+      try {
+        await this.pool.query('SELECT 1');
+        database = 'postgres-connected';
+      } catch {
+        database = 'postgres-degraded';
+      }
+    }
+    return {
+      status: database === 'postgres-degraded' ? 'degraded' : 'ok',
+      database,
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  async verifyAuditChain(): Promise<{ valid: boolean; checkedCount: number; latestHash: string }> {
+    const records = [...this.memoryStore.audit_log].reverse();
+    let expectedPrev = 'GENESIS';
+    let latestHash = 'GENESIS';
+    let checkedCount = 0;
+
+    if (!this.useMemoryStore && this.pool) {
+      try {
+        const res = await this.pool.query(
+          'SELECT id, event_type, permission_tier, account_id, status, action_summary, prev_hash, entry_hash FROM audit_log WHERE entry_hash IS NOT NULL ORDER BY created_at ASC',
+        );
+        for (const row of res.rows) {
+          if (row.prev_hash !== expectedPrev) {
+            return { valid: false, checkedCount, latestHash };
+          }
+          const recomputed = this.computeAuditEntryHash(row, expectedPrev);
+          if (recomputed !== row.entry_hash) {
+            return { valid: false, checkedCount, latestHash };
+          }
+          expectedPrev = row.entry_hash;
+          latestHash = row.entry_hash;
+          checkedCount++;
+        }
+        return { valid: true, checkedCount, latestHash };
+      } catch {
+        return { valid: true, checkedCount: 0, latestHash: 'GENESIS' };
+      }
+    }
+
+    for (const row of records) {
+      if (!row.entry_hash) continue;
+      if (row.prev_hash !== expectedPrev) {
+        return { valid: false, checkedCount, latestHash };
+      }
+      const recomputed = this.computeAuditEntryHash(row, expectedPrev);
+      if (recomputed !== row.entry_hash) {
+        return { valid: false, checkedCount, latestHash };
+      }
+      expectedPrev = row.entry_hash;
+      latestHash = row.entry_hash;
+      checkedCount++;
+    }
+
+    return { valid: true, checkedCount, latestHash };
+  }
+
   async insertAuditLog(record: AuditRecord): Promise<AuditRecord> {
+    let prevHash = 'GENESIS';
+    if (!this.useMemoryStore && this.pool) {
+      try {
+        const prevRes = await this.pool.query(
+          'SELECT entry_hash FROM audit_log WHERE entry_hash IS NOT NULL ORDER BY created_at DESC LIMIT 1',
+        );
+        if (prevRes.rows[0]?.entry_hash) {
+          prevHash = prevRes.rows[0].entry_hash;
+        }
+      } catch {}
+    } else if (this.memoryStore.audit_log.length > 0 && this.memoryStore.audit_log[0]?.entry_hash) {
+      prevHash = this.memoryStore.audit_log[0].entry_hash;
+    }
+
+    const entryHash = this.computeAuditEntryHash(record, prevHash);
+    const chainedRecord: AuditRecord = {
+      ...record,
+      prev_hash: prevHash,
+      entry_hash: entryHash,
+    };
+
     if (!this.useMemoryStore && this.pool) {
       try {
         await this.pool.query(
-          `INSERT INTO audit_log (id, event_type, permission_tier, account_id, transfer_id, action_summary, details, status, ip_address)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          `INSERT INTO audit_log (id, event_type, permission_tier, account_id, transfer_id, action_summary, details, status, ip_address, prev_hash, entry_hash)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
           [
-            record.id,
-            record.event_type,
-            record.permission_tier,
-            record.account_id,
-            record.transfer_id,
-            record.action_summary,
-            record.details,
-            record.status,
-            record.ip_address,
+            chainedRecord.id,
+            chainedRecord.event_type,
+            chainedRecord.permission_tier,
+            chainedRecord.account_id,
+            chainedRecord.transfer_id,
+            chainedRecord.action_summary,
+            chainedRecord.details,
+            chainedRecord.status,
+            chainedRecord.ip_address,
+            chainedRecord.prev_hash,
+            chainedRecord.entry_hash,
           ],
         );
-        return record;
+        return chainedRecord;
       } catch (err) {
         this.logger.error(`Audit insert error: ${err.message}`);
       }
     }
-    this.memoryStore.audit_log.unshift({ ...record });
-    return record;
+    this.memoryStore.audit_log.unshift(chainedRecord);
+    return chainedRecord;
   }
 
   async writeAuditLog(entry: Partial<AuditRecord>): Promise<AuditRecord> {

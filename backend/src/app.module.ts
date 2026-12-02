@@ -5,6 +5,7 @@ import { DatabaseModule } from './database/database.module';
 import { AgentModule } from './agent/agent.module';
 import { AuthModule } from './auth/auth.module';
 import { SecurityArmorMiddleware } from './security/security-armor.middleware';
+import { IdempotencyMiddleware } from './security/idempotency.middleware';
 
 @Module({
   imports: [
@@ -17,11 +18,11 @@ import { SecurityArmorMiddleware } from './security/security-armor.middleware';
     AgentModule,
     AuthModule,
   ],
-  providers: [SecurityArmorMiddleware],
+  providers: [SecurityArmorMiddleware, IdempotencyMiddleware],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(SecurityArmorMiddleware).forRoutes('*');
+    consumer.apply(SecurityArmorMiddleware, IdempotencyMiddleware).forRoutes('*');
   }
 }
 

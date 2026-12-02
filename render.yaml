@@ -1,0 +1,50 @@
+databases:
+  - name: fintech-tuition-db
+    databaseName: fintech_agent
+    user: fintech_user
+    plan: free
+
+services:
+  - type: web
+    name: fintech-tuition-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4568
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fintech-tuition-db
+          property: connectionString
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: TOTP_SECRET
+        generateValue: true
+      - key: MAX_TRANSFER_LIMIT_BDT
+        value: "400000"
+      - key: DAILY_TRANSFER_LIMIT_BDT
+        value: "1000000"
+      - key: STEP_UP_OTP_TTL_SECONDS
+        value: "300"
+      - key: ALLOW_DEMO_SEED
+        value: "true"
+      - key: ALLOW_SANDBOX_MFA_BYPASS
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

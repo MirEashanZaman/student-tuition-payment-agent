@@ -65,7 +65,7 @@ export default function LoginPage() {
           >
             <span className="w-2 h-2 rounded-full bg-[#0F766E]" aria-hidden="true" />
             <span className="text-base font-medium text-[#111827]">FinTechathon 2026</span>
-            <span className="hidden sm:inline font-mono text-xs text-[#6B7487]">BDT → USD</span>
+            <span className="hidden sm:inline font-mono text-xs text-[#525B6E]">BDT → USD</span>
           </Link>
 
           <nav className="flex items-center gap-2 text-sm">
@@ -99,7 +99,7 @@ export default function LoginPage() {
               <h1 className="text-2xl font-medium text-[#111827] leading-tight">Student sign in</h1>
               <p className="text-sm text-[#4B5565] mt-1">JWT session for tuition transfers</p>
             </div>
-            <span className="font-mono text-xs text-[#6B7487] bg-[#ECEFF4] px-2 py-1 rounded-md">
+            <span className="font-mono text-xs text-[#525B6E] bg-[#ECEFF4] px-2 py-1 rounded-md">
               JWT
             </span>
           </div>
@@ -109,17 +109,17 @@ export default function LoginPage() {
               <span className="font-medium text-[#111827]">Sandbox demo account</span>
               <button
                 type="button"
-                className="px-2.5 py-1 rounded-md bg-white border border-[#111827]/[0.12] text-[#0F766E] hover:bg-[#ECEFF4] text-xs font-medium transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                className="min-h-[32px] px-3 py-1.5 rounded-md bg-white border border-[#111827]/[0.12] text-[#0F766E] hover:bg-[#ECEFF4] text-xs font-medium transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 onClick={handleDemoFill}
               >
                 Auto-fill
               </button>
             </div>
             <div className="flex justify-between font-mono text-xs tabular-figures">
-              <span className="text-[#6B7487]">
+              <span className="text-[#525B6E]">
                 ID <span className="text-[#111827] font-medium">STU-2026-BDT01</span>
               </span>
-              <span className="text-[#6B7487]">
+              <span className="text-[#525B6E]">
                 Pass <span className="text-[#111827] font-medium">student123</span>
               </span>
             </div>
@@ -171,12 +171,13 @@ export default function LoginPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#4B5565] mb-1">
+                <label htmlFor="login-student-id" className="block text-sm font-medium text-[#4B5565] mb-1">
                   Student ID or university email
                 </label>
                 <input
+                  id="login-student-id"
                   type="text"
-                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#6B7487] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 font-mono transition-colors duration-150 ease-unslop"
+                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#525B6E] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 font-mono transition-colors duration-150 ease-unslop"
                   value={loginInput.studentIdOrEmail}
                   onChange={(e) =>
                     setLoginInput((prev) => ({ ...prev, studentIdOrEmail: e.target.value }))
@@ -187,13 +188,14 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#4B5565] mb-1">
+                <label htmlFor="login-password" className="block text-sm font-medium text-[#4B5565] mb-1">
                   Account password
                 </label>
                 <div className="relative">
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
-                    className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 pr-10 text-sm text-[#111827] placeholder-[#6B7487] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
+                    className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 pr-10 text-sm text-[#111827] placeholder-[#525B6E] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
                     value={loginInput.password}
                     onChange={(e) =>
                       setLoginInput((prev) => ({ ...prev, password: e.target.value }))
@@ -203,7 +205,7 @@ export default function LoginPage() {
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7487] hover:text-[#111827] transition-colors duration-150 ease-unslop"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-md text-[#525B6E] hover:text-[#111827] transition-colors duration-150 ease-unslop"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
@@ -217,10 +219,11 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#4B5565] mb-1">
+                <label htmlFor="login-tier" className="block text-sm font-medium text-[#4B5565] mb-1">
                   Authorization tier
                 </label>
                 <select
+                  id="login-tier"
                   value={loginInput.permissionTier}
                   onChange={(e) =>
                     setLoginInput((prev) => ({
@@ -259,14 +262,14 @@ export default function LoginPage() {
             </form>
           )}
 
-          <div className="mt-6 pt-4 border-t border-[#111827]/[0.08] flex items-center justify-center gap-2 text-[#6B7487] text-xs">
-            <ShieldCheck className="w-4 h-4 text-[#6B7487]" strokeWidth={1.5} />
+          <div className="mt-6 pt-4 border-t border-[#111827]/[0.08] flex items-center justify-center gap-2 text-[#525B6E] text-xs">
+            <ShieldCheck className="w-4 h-4 text-[#525B6E]" strokeWidth={1.5} />
             <span>Scrypt password hashing and HMAC-SHA256 JWT sessions</span>
           </div>
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#6B7487] py-6 border-t border-[#111827]/[0.08] bg-white">
+      <footer className="text-center text-xs text-[#525B6E] py-6 border-t border-[#111827]/[0.08] bg-white">
         FinTechathon 2026 · Cross-border student tuition payment desk
       </footer>
     </div>

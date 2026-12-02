@@ -1,8 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
 
 export const dynamic = 'force-static';
+
+export const metadata: Metadata = {
+  title: 'Security & Architecture FAQ | FinTechathon 2026',
+  description:
+    'Frequently asked questions covering sandbox custody, tri-tier permission guardrails, Saga rollbacks, and corridor scoring.',
+};
 
 export default function FaqPage() {
   const faqItems = [
@@ -119,8 +126,8 @@ export default function FaqPage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 py-8 space-y-6">
         <div className="bg-white border border-[#111827]/[0.08] rounded-xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span className="font-mono text-xs text-[#6B7487]">Compliance and architecture reference</span>
-            <span className="font-mono text-xs text-[#6B7487] bg-[#ECEFF4] px-2 py-1 rounded-md">
+            <span className="font-mono text-xs text-[#525B6E]">Compliance and architecture reference</span>
+            <span className="font-mono text-xs text-[#525B6E] bg-[#ECEFF4] px-2 py-1 rounded-md">
               SSG · static build
             </span>
           </div>
@@ -186,7 +193,7 @@ export default function FaqPage() {
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#6B7487] py-6 border-t border-[#111827]/[0.08] bg-white">
+      <footer className="text-center text-xs text-[#525B6E] py-6 border-t border-[#111827]/[0.08] bg-white">
         FinTechathon 2026 · Cross-border student tuition payment desk
       </footer>
     </div>

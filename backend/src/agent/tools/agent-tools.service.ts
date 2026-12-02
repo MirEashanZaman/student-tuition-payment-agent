@@ -110,11 +110,21 @@ export class AgentToolsService {
     return String(binary % 1000000).padStart(6, '0');
   }
 
+  private timingSafePinEquals(provided: string, expected: string): boolean {
+    const a = Buffer.from(provided, 'utf8');
+    const b = Buffer.from(expected, 'utf8');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
+
   verifyStepUpPin(twoFactorPin: string): boolean {
+    if (!twoFactorPin || typeof twoFactorPin !== 'string') {
+      return false;
+    }
     const isSandbox = process.env.NODE_ENV !== 'production' || process.env.ALLOW_SANDBOX_MFA_BYPASS === 'true';
     if (isSandbox) {
       const staticPin = process.env.MFA_STEP_UP_PIN || '123456';
-      if (twoFactorPin === staticPin || twoFactorPin === '000000') {
+      if (this.timingSafePinEquals(twoFactorPin, staticPin) || this.timingSafePinEquals(twoFactorPin, '000000')) {
         return true;
       }
     }
@@ -122,7 +132,11 @@ export class AgentToolsService {
     const currentCode = this.computeTotpCode(secret, 0);
     const prevCode = this.computeTotpCode(secret, -1);
     const nextCode = this.computeTotpCode(secret, 1);
-    return twoFactorPin === currentCode || twoFactorPin === prevCode || twoFactorPin === nextCode;
+    return (
+      this.timingSafePinEquals(twoFactorPin, currentCode) ||
+      this.timingSafePinEquals(twoFactorPin, prevCode) ||
+      this.timingSafePinEquals(twoFactorPin, nextCode)
+    );
   }
 
   generateStepUpOtp(): { otp: string; expiresInSeconds: number } {
@@ -145,9 +159,13 @@ export class AgentToolsService {
     }
 
     let amountUsd = 3000;
-    const amountMatch = sanitized.match(/(?:total|tuition|balance|due|amount|fee)?[:\s]*[\$£€CA]?\s*([1-9]\d{1,4}(?:\.\d{2})?)/i);
-    if (amountMatch && amountMatch[1]) {
-      const parsedAmount = parseFloat(amountMatch[1].replace(/,/g, ''));
+    const usdSymbolMatch = sanitized.match(/\$\s*([1-9][\d,]*(?:\.\d{2})?)(?:\s*USD)?/i);
+    const labeledAmountMatch = sanitized.match(
+      /(?:total|tuition\s+payable|payable\s+amount|amount\s+due|balance\s+due|fee\s+due|amount|payable)\s*[:\-]\s*(?:USD|CAD|AUD|GBP|EUR|CNY|[\$£€¥])?\s*([1-9][\d,]*(?:\.\d{2})?)/i,
+    );
+    const rawAmountStr = usdSymbolMatch?.[1] || labeledAmountMatch?.[1];
+    if (rawAmountStr) {
+      const parsedAmount = parseFloat(rawAmountStr.replace(/,/g, ''));
       if (!isNaN(parsedAmount) && parsedAmount > 0) {
         amountUsd = parsedAmount;
       }
@@ -269,7 +287,7 @@ export class AgentToolsService {
     const activeStrategy = this.strategyFactory?.getStrategy(preference);
     const weights = activeStrategy
       ? activeStrategy.getWeights()
-      : { costWeight: 0.50, speedWeight: 0.30, reliabilityWeight: 0.20 };
+      : { costWeight: 0.45, speedWeight: 0.30, reliabilityWeight: 0.25 };
 
     const routeItems: RouteComparisonItem[] = rates.map((route) => {
       const cost = this.tuitionCalculator
@@ -645,7 +663,7 @@ export class AgentToolsService {
       throw new BadRequestException(`Cannot confirm transfer with status "${transfer.status}". Must be PENDING_CONFIRMATION.`);
     }
 
-    if (!transfer.confirmation_token || transfer.confirmation_token !== confirmationToken) {
+    if (!transfer.confirmation_token || !this.timingSafePinEquals(confirmationToken, transfer.confirmation_token)) {
       await this.db.insertAuditLog({
         id: uuidv4(),
         event_type: 'CONFIRM_REJECTED',
@@ -709,13 +727,10 @@ export class AgentToolsService {
       await this.bankGateway.reserveFunds(account.student_id, transfer.source_amount_bdt);
     }
 
-    const newBalance = +(account.balance - transfer.source_amount_bdt).toFixed(2);
-    const newDailySpent = +(account.daily_spent + transfer.source_amount_bdt).toFixed(2);
-    const newAnnualSpent = +((account.annual_spent || 0) + transfer.source_amount_bdt).toFixed(2);
-
-    await this.db.updateAccountBalance(account.id, newBalance, newDailySpent, newAnnualSpent);
     const confirmedTime = new Date();
-    await this.db.updateTransferStatus(transfer.id, 'CONFIRMED', confirmedTime);
+    const { account: updatedAccount } = await this.db.confirmTransferAtomically(transfer.id, confirmedTime);
+    const newBalance = updatedAccount.balance;
+    const newDailySpent = updatedAccount.daily_spent;
 
     const auditId = uuidv4();
     const txHash = crypto

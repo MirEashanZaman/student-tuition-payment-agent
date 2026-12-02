@@ -1,8 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { Clock, ArrowRight } from 'lucide-react';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'Remittance Corridors & FX Rates | FinTechathon 2026',
+  description:
+    'Live BDT to USD cross-border student tuition clearing corridors, flat wire fees, variable margins, and campus reliability scores.',
+};
 
 interface RateRecord {
   id: string;
@@ -166,8 +173,8 @@ export default async function RatesPage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 py-8 space-y-6">
         <div className="bg-white border border-[#111827]/[0.08] rounded-xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span className="font-mono text-xs text-[#6B7487]">BDT ──▶ USD clearing corridors</span>
-            <span className="font-mono text-xs text-[#6B7487] bg-[#ECEFF4] px-2 py-1 rounded-md">
+            <span className="font-mono text-xs text-[#525B6E]">BDT ──▶ USD clearing corridors</span>
+            <span className="font-mono text-xs text-[#525B6E] bg-[#ECEFF4] px-2 py-1 rounded-md">
               ISR · revalidate 60s
             </span>
           </div>
@@ -195,11 +202,11 @@ export default async function RatesPage() {
                         <span className="text-xs font-mono text-[#4B5565]">
                           {rate.source_currency} ──▶ {rate.target_currency}
                         </span>
-                        <span className="text-xs text-[#6B7487]">· {rate.compliance_rating}</span>
+                        <span className="text-xs text-[#525B6E]">· {rate.compliance_rating}</span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-xs text-[#6B7487] block">FX rate</span>
+                      <span className="text-xs text-[#525B6E] block">FX rate</span>
                       <span
                         className={`text-2xl font-medium font-mono tabular-figures ${
                           isBestRate ? 'text-[#0F766E]' : 'text-[#111827]'
@@ -207,33 +214,33 @@ export default async function RatesPage() {
                       >
                         {rate.inverse_rate.toFixed(2)} BDT
                       </span>
-                      <span className="text-xs text-[#6B7487] block">per 1 USD</span>
+                      <span className="text-xs text-[#525B6E] block">per 1 USD</span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-4 p-4 bg-[#F5F7FA] rounded-lg border border-[#111827]/[0.06] text-xs my-4">
                     <div>
-                      <span className="text-[#6B7487] block">Flat wire fee</span>
+                      <span className="text-[#525B6E] block">Flat wire fee</span>
                       <span className="font-medium font-mono text-[#111827] text-sm mt-1 block tabular-figures">
                         {rate.transfer_fee_flat_bdt.toLocaleString()} BDT
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#6B7487] block">Variable margin</span>
+                      <span className="text-[#525B6E] block">Variable margin</span>
                       <span className="font-medium font-mono text-[#111827] text-sm mt-1 block tabular-figures">
                         {(rate.transfer_fee_percent * 100).toFixed(2)}%
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#6B7487] block">Reliability</span>
-                      <span className="font-medium font-mono text-[#16A34A] text-sm mt-1 block tabular-figures">
+                      <span className="text-[#525B6E] block">Reliability</span>
+                      <span className="font-medium font-mono text-[#15803D] text-sm mt-1 block tabular-figures">
                         {Math.round(rate.reliability_score * 100)}%
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 text-sm text-[#4B5565] mb-4">
-                    <Clock className="w-4 h-4 text-[#6B7487] shrink-0" strokeWidth={1.5} />
+                    <Clock className="w-4 h-4 text-[#525B6E] shrink-0" strokeWidth={1.5} />
                     <span>
                       Settlement speed: <span className="font-medium text-[#111827]">{rate.speed_description}</span>
                     </span>
@@ -241,13 +248,13 @@ export default async function RatesPage() {
                 </div>
 
                 <div className="pt-4 border-t border-[#111827]/[0.08] flex justify-between items-center gap-4">
-                  <span className="text-xs text-[#6B7487] font-mono">{rate.id}</span>
+                  <span className="text-xs text-[#525B6E] font-mono">{rate.id}</span>
                   <Link
                     href="/chat"
                     className="h-9 px-3 rounded-lg bg-[#ECEFF4] hover:bg-[#E2E8F0] text-[#111827] font-medium text-xs inline-flex items-center gap-2 transition-colors duration-150 ease-unslop"
                   >
                     <span>Select in studio</span>
-                    <ArrowRight className="w-4 h-4 text-[#6B7487]" strokeWidth={1.5} />
+                    <ArrowRight className="w-4 h-4 text-[#525B6E]" strokeWidth={1.5} />
                   </Link>
                 </div>
               </div>
@@ -256,7 +263,7 @@ export default async function RatesPage() {
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#6B7487] py-6 border-t border-[#111827]/[0.08] bg-white">
+      <footer className="text-center text-xs text-[#525B6E] py-6 border-t border-[#111827]/[0.08] bg-white">
         FinTechathon 2026 · Incremental Static Regeneration corridor rates
       </footer>
     </div>

@@ -1,8 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'System Liveness & Compliance Status | FinTechathon 2026',
+  description:
+    'Real-time server-rendered health verifier for backend clearing rails, latency, rate limits, and financial safety caps.',
+};
 
 interface SystemHealth {
   backendOnline: boolean;
@@ -146,8 +153,8 @@ export default async function StatusPage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 py-8 space-y-6">
         <div className="bg-white border border-[#111827]/[0.08] rounded-xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span className="font-mono text-xs text-[#6B7487]">System liveness and compliance verifier</span>
-            <span className="font-mono text-xs text-[#6B7487] bg-[#ECEFF4] px-2 py-1 rounded-md">
+            <span className="font-mono text-xs text-[#525B6E]">System liveness and compliance verifier</span>
+            <span className="font-mono text-xs text-[#525B6E] bg-[#ECEFF4] px-2 py-1 rounded-md">
               SSR · force-dynamic
             </span>
           </div>
@@ -161,42 +168,42 @@ export default async function StatusPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <span className="text-xs text-[#6B7487] block">Backend rails</span>
+            <span className="text-xs text-[#525B6E] block">Backend rails</span>
             <div className="text-2xl font-medium flex items-center gap-2 mt-2 font-mono">
               <span
                 className={`w-2 h-2 rounded-full ${
                   health.backendOnline ? 'bg-[#16A34A]' : 'bg-[#DC2626]'
                 }`}
               />
-              <span className={health.backendOnline ? 'text-[#16A34A]' : 'text-[#DC2626]'}>
+              <span className={health.backendOnline ? 'text-[#15803D]' : 'text-[#B91C1C]'}>
                 {health.backendOnline ? 'Online' : 'Offline'}
               </span>
             </div>
-            <span className="text-xs text-[#6B7487] block mt-2 font-mono">{apiHost}</span>
+            <span className="text-xs text-[#525B6E] block mt-2 font-mono">{apiHost}</span>
           </div>
 
           <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <span className="text-xs text-[#6B7487] block">Round-trip latency</span>
+            <span className="text-xs text-[#525B6E] block">Round-trip latency</span>
             <div className="text-2xl font-medium font-mono text-[#111827] mt-2 tabular-figures">
               {health.latencyMs} ms
             </div>
-            <span className="text-xs text-[#6B7487] block mt-2">Per-request ping</span>
+            <span className="text-xs text-[#525B6E] block mt-2">Per-request ping</span>
           </div>
 
           <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <span className="text-xs text-[#6B7487] block">Active corridors</span>
+            <span className="text-xs text-[#525B6E] block">Active corridors</span>
             <div className="text-2xl font-medium font-mono text-[#111827] mt-2 tabular-figures">
               {health.activeRailsCount} routes
             </div>
-            <span className="text-xs text-[#6B7487] block mt-2 font-mono">BDT ──▶ USD</span>
+            <span className="text-xs text-[#525B6E] block mt-2 font-mono">BDT ──▶ USD</span>
           </div>
 
           <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <span className="text-xs text-[#6B7487] block">Security guardrails</span>
+            <span className="text-xs text-[#525B6E] block">Security guardrails</span>
             <div className="text-2xl font-medium font-mono text-[#0F766E] mt-2">
               Enforced
             </div>
-            <span className="text-xs text-[#6B7487] block mt-2">Tri-tier isolation active</span>
+            <span className="text-xs text-[#525B6E] block mt-2">Tri-tier isolation active</span>
           </div>
         </div>
 
@@ -228,7 +235,7 @@ export default async function StatusPage() {
             <div className="p-4 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.06] space-y-3">
               <div className="flex justify-between items-center gap-4">
                 <span className="text-[#4B5565]">Rate limiter</span>
-                <span className="font-mono font-medium text-[#16A34A]">5 auth / 100 api per min</span>
+                <span className="font-mono font-medium text-[#15803D]">5 auth / 100 api per min</span>
               </div>
               <div className="flex justify-between items-center gap-4">
                 <span className="text-[#4B5565]">Password hashing</span>
@@ -243,7 +250,7 @@ export default async function StatusPage() {
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#6B7487] py-6 border-t border-[#111827]/[0.08] bg-white">
+      <footer className="text-center text-xs text-[#525B6E] py-6 border-t border-[#111827]/[0.08] bg-white">
         FinTechathon 2026 · Server-Side Rendering live compliance verifier
       </footer>
     </div>

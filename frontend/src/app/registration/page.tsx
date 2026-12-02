@@ -161,7 +161,7 @@ export default function RegistrationPage() {
           >
             <span className="w-2 h-2 rounded-full bg-[#0F766E]" aria-hidden="true" />
             <span className="text-base font-medium text-[#111827]">FinTechathon 2026</span>
-            <span className="hidden sm:inline font-mono text-xs text-[#6B7487]">BDT → USD</span>
+            <span className="hidden sm:inline font-mono text-xs text-[#525B6E]">BDT → USD</span>
           </Link>
 
           <nav className="flex items-center gap-2 text-sm">
@@ -197,7 +197,7 @@ export default function RegistrationPage() {
                 Create a sandbox student profile to route tuition payments to accredited foreign universities
               </p>
             </div>
-            <span className="hidden sm:inline font-mono text-xs text-[#6B7487] bg-[#ECEFF4] px-2 py-1 rounded-md shrink-0">
+            <span className="hidden sm:inline font-mono text-xs text-[#525B6E] bg-[#ECEFF4] px-2 py-1 rounded-md shrink-0">
               {activeCountry.currencyCode} → USD
             </span>
           </div>
@@ -219,7 +219,7 @@ export default function RegistrationPage() {
           <form onSubmit={handleRegistration} className="space-y-4 mt-6">
             <div className="p-4 rounded-xl bg-[#F5F7FA] border border-[#111827]/[0.08] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-sm font-medium text-[#111827]">
+                <label htmlFor="reg-country" className="text-sm font-medium text-[#111827]">
                   Origin country and currency
                 </label>
                 <span className="text-xs font-mono text-[#0F766E]">
@@ -228,6 +228,7 @@ export default function RegistrationPage() {
               </div>
 
               <select
+                id="reg-country"
                 value={selectedCountryCode}
                 onChange={(e) => handleCountryChange(e.target.value)}
                 className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop cursor-pointer"
@@ -244,7 +245,7 @@ export default function RegistrationPage() {
                   <span className="text-xs font-medium text-[#4B5565]">
                     Destination tuition corridors
                   </span>
-                  <span className="text-xs text-[#6B7487]">University clearing endpoints</span>
+                  <span className="text-xs text-[#525B6E]">University clearing endpoints</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
                   {TARGET_CORRIDORS.map((corridor) => (
@@ -255,7 +256,7 @@ export default function RegistrationPage() {
                       <span className="text-xs font-medium text-[#111827] font-mono">
                         {corridor.code} {corridor.symbol}
                       </span>
-                      <span className="text-[11px] text-[#6B7487] truncate w-full mt-0.5">{corridor.name}</span>
+                      <span className="text-xs text-[#525B6E] truncate w-full mt-0.5">{corridor.name}</span>
                     </div>
                   ))}
                 </div>
@@ -264,29 +265,31 @@ export default function RegistrationPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#4B5565] mb-1">
+                <label htmlFor="reg-student-id" className="block text-sm font-medium text-[#4B5565] mb-1">
                   Student ID
                 </label>
                 <input
+                  id="reg-student-id"
                   type="text"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
                   required
-                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#6B7487] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop font-mono"
+                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#525B6E] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop font-mono"
                   placeholder="STU-2026-BDT02"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#4B5565] mb-1">
+                <label htmlFor="reg-student-name" className="block text-sm font-medium text-[#4B5565] mb-1">
                   Full name
                 </label>
                 <input
+                  id="reg-student-name"
                   type="text"
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
                   required
-                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#6B7487] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
+                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#525B6E] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
                   placeholder="Ayesha Khan"
                 />
               </div>
@@ -294,39 +297,42 @@ export default function RegistrationPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#4B5565] mb-1">
+                <label htmlFor="reg-email" className="block text-sm font-medium text-[#4B5565] mb-1">
                   Email address
                 </label>
                 <input
+                  id="reg-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#6B7487] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
+                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#525B6E] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
                   placeholder="ayesha.student@fintechathon.org"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#4B5565] mb-1">
+                <label htmlFor="reg-password" className="block text-sm font-medium text-[#4B5565] mb-1">
                   Password
                 </label>
                 <input
+                  id="reg-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#6B7487] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
+                  className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] placeholder-[#525B6E] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
                   placeholder="Minimum 6 characters"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#4B5565] mb-1">
+              <label htmlFor="reg-tier" className="block text-sm font-medium text-[#4B5565] mb-1">
                 Initial authorization tier
               </label>
               <select
+                id="reg-tier"
                 value={permissionTier}
                 onChange={(e) => setPermissionTier(e.target.value as 'READ_ONLY' | 'DRAFT' | 'EXECUTE')}
                 className="w-full h-10 bg-white border border-[#111827]/[0.12] rounded-lg px-3 text-sm text-[#111827] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors duration-150 ease-unslop"
@@ -363,7 +369,7 @@ export default function RegistrationPage() {
               <span className="text-xs font-medium text-[#4B5565]">
                 Demo student personas
               </span>
-              <span className="text-xs text-[#6B7487]">Click to fill</span>
+              <span className="text-xs text-[#525B6E]">Click to fill</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
@@ -381,7 +387,7 @@ export default function RegistrationPage() {
                   className="text-left p-3 rounded-lg bg-[#F5F7FA] border border-[#111827]/[0.08] hover:border-[#0F766E] transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   <div className="text-xs font-medium text-[#111827] truncate">{persona.name}</div>
-                  <div className="text-[11px] text-[#6B7487] font-mono mt-0.5">{persona.meta}</div>
+                  <div className="text-xs text-[#525B6E] font-mono mt-0.5">{persona.meta}</div>
                 </button>
               ))}
             </div>
@@ -398,14 +404,14 @@ export default function RegistrationPage() {
             </button>
           </p>
 
-          <div className="mt-6 pt-4 border-t border-[#111827]/[0.08] flex items-center justify-center gap-2 text-[#6B7487] text-xs">
-            <ShieldCheck className="w-4 h-4 text-[#6B7487]" strokeWidth={1.5} />
+          <div className="mt-6 pt-4 border-t border-[#111827]/[0.08] flex items-center justify-center gap-2 text-[#525B6E] text-xs">
+            <ShieldCheck className="w-4 h-4 text-[#525B6E]" strokeWidth={1.5} />
             <span>Scrypt password hashing and HMAC-SHA256 JWT sessions</span>
           </div>
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#6B7487] py-6 border-t border-[#111827]/[0.08] bg-white">
+      <footer className="text-center text-xs text-[#525B6E] py-6 border-t border-[#111827]/[0.08] bg-white">
         FinTechathon 2026 · Cross-border student tuition payment desk
       </footer>
     </div>

@@ -567,6 +567,182 @@ describe('API rate limiting', () => {
       });
       expect(secondRollback.status).toBe(400);
     });
+
+    it('rejects bank-clearing webhooks when x-webhook-secret header is missing or invalid', async () => {
+      const missingRes = await fetch(`${baseUrl}/webhooks/bank-clearing`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transferId: 'tx-nonexistent',
+          status: 'SETTLED',
+        }),
+      });
+      expect(missingRes.status).toBe(403);
+
+      const invalidRes = await fetch(`${baseUrl}/webhooks/bank-clearing`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-webhook-secret': 'wrong-secret',
+        },
+        body: JSON.stringify({
+          transferId: 'tx-nonexistent',
+          status: 'SETTLED',
+        }),
+      });
+      expect(invalidRes.status).toBe(403);
+    });
+
+    it('resolves /accounts/me/card-deposit to the authenticated student account', async () => {
+      const depositRes = await fetch(`${baseUrl}/accounts/me/card-deposit`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ amountBdt: 5000 }),
+      });
+      expect(depositRes.status).toBe(201);
+      const account = await depositRes.json();
+      expect(account.studentId).toBe('STU-2026-BDT01');
+    });
+
+    it('extracts accurate tuition amounts from university invoices instead of matching academic years', async () => {
+      const authHeaders = {
+        Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+        'Content-Type': 'application/json',
+      };
+
+      const tsinghuaRes = await fetch(`${baseUrl}/invoice/extract`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          invoiceText:
+            'Tsinghua University International Student Office\nFall 2026 Tuition Demand Notice\nPayable Amount: 40000 CNY (~$5800 USD)\nTuition Deadline: 2026-10-31',
+        }),
+      });
+      expect(tsinghuaRes.status).toBe(201);
+      const tsinghua = await tsinghuaRes.json();
+      expect(tsinghua.amountUsd).toBe(5800);
+
+      const oxfordRes = await fetch(`${baseUrl}/invoice/extract`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          invoiceText:
+            'University of Oxford Bursar Office\nTuition Fee Schedule Academic Year 2026\nAmount Due: $4,500 USD\nPayment Deadline: 2026-12-01',
+        }),
+      });
+      expect(oxfordRes.status).toBe(201);
+      const oxford = await oxfordRes.json();
+      expect(oxford.amountUsd).toBe(4500);
+    });
+
+    it('prevents double-spend when two concurrent confirmation requests race on the same draft', async () => {
+      const authHeaders = {
+        Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+        'Content-Type': 'application/json',
+      };
+
+      const draftRes = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          routeId: 'route-edupay-prime',
+          amountUsd: 100,
+          recipientUniversity: 'University of Toronto',
+        }),
+      });
+      expect(draftRes.status).toBe(201);
+      const draft = await draftRes.json();
+
+      const confirmPayload = JSON.stringify({
+        confirmationToken: draft.confirmationToken,
+        userConsent: true,
+        twoFactorPin: '123456',
+      });
+
+      const [res1, res2] = await Promise.all([
+        fetch(`${baseUrl}/transfers/${draft.transferId}/confirm`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: confirmPayload,
+        }),
+        fetch(`${baseUrl}/transfers/${draft.transferId}/confirm`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: confirmPayload,
+        }),
+      ]);
+
+      const statuses = [res1.status, res2.status].sort((a, b) => a - b);
+      expect(statuses).toEqual([201, 400]);
+    });
+
+    it('revokes JWT tokens immediately upon logout via jti revocation', async () => {
+      const token = tokenFor('STU-2026-BDT01');
+      const beforeRes = await fetch(`${baseUrl}/accounts/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(beforeRes.status).toBe(200);
+
+      const logoutRes = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(logoutRes.status).toBe(201);
+
+      const afterRes = await fetch(`${baseUrl}/accounts/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(afterRes.status).toBe(401);
+    });
+
+    it('replays cached response for duplicate Idempotency-Key on transfer draft creation', async () => {
+      const authHeaders = {
+        Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'idem-draft-test-001',
+      };
+      const payload = JSON.stringify({
+        routeId: 'route-edupay-prime',
+        amountUsd: 100,
+        recipientUniversity: 'University of Toronto',
+      });
+
+      const first = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: payload,
+      });
+      expect(first.status).toBe(201);
+      const firstBody = await first.json();
+
+      const second = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: payload,
+      });
+      expect(second.status).toBe(201);
+      expect(second.headers.get('x-idempotent-replayed')).toBe('true');
+      const secondBody = await second.json();
+      expect(secondBody.transferId).toBe(firstBody.transferId);
+    });
+
+    it('exposes /api/health and verifies cryptographic audit hash chain via /api/audit/verify', async () => {
+      const healthRes = await fetch(`${baseUrl}/health`);
+      expect(healthRes.status).toBe(200);
+      const health = await healthRes.json();
+      expect(health.status).toBe('ok');
+
+      const verifyRes = await fetch(`${baseUrl}/audit/verify`, {
+        headers: { Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}` },
+      });
+      expect(verifyRes.status).toBe(200);
+      const verification = await verifyRes.json();
+      expect(verification.valid).toBe(true);
+      expect(verification.checkedCount).toBeGreaterThan(0);
+    });
   });
 
   it('applies an independent higher rate limit to chat requests', () => {
@@ -594,5 +770,40 @@ describe('API rate limiting', () => {
 
     expect(next).toHaveBeenCalledTimes(1);
     expect(response.statusCode).toBe(200);
+  });
+
+  it('ignores spoofed X-Forwarded-For headers when TRUST_PROXY is not enabled', () => {
+    const prevTrustProxy = process.env.TRUST_PROXY;
+    delete process.env.TRUST_PROXY;
+    try {
+      const middleware = new ApiRateLimitMiddleware();
+      const response = makeResponse();
+      const next = jest.fn() as NextFunction;
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const spoofedReq = {
+          path: '/api/auth/login',
+          ip: '198.51.100.10',
+          socket: { remoteAddress: '198.51.100.10' },
+          headers: { 'x-forwarded-for': `203.0.113.${attempt + 1}` },
+        } as unknown as Request;
+        middleware.use(spoofedReq, response, next);
+      }
+
+      const sixthReq = {
+        path: '/api/auth/login',
+        ip: '198.51.100.10',
+        socket: { remoteAddress: '198.51.100.10' },
+        headers: { 'x-forwarded-for': '203.0.113.99' },
+      } as unknown as Request;
+      middleware.use(sixthReq, response, next);
+
+      expect(next).toHaveBeenCalledTimes(5);
+      expect(response.statusCode).toBe(429);
+    } finally {
+      if (prevTrustProxy !== undefined) {
+        process.env.TRUST_PROXY = prevTrustProxy;
+      }
+    }
   });
 });
