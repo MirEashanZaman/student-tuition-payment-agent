@@ -81,7 +81,7 @@ export function AuditSection({
           <tbody className="divide-y divide-[#111827]/[0.06]">
             {filteredAuditLogs.map((log) => (
               <tr key={log.id} className="hover:bg-[#F5F7FA] transition-colors duration-150 ease-unslop">
-                <td className="py-3 px-3 text-[#6B7487] font-mono tabular-figures">
+                <td className="py-3 px-3 text-[#525B6E] font-mono tabular-figures">
                   {new Date(log.created_at).toLocaleTimeString()}
                 </td>
                 <td className="py-3 px-3">
@@ -93,7 +93,7 @@ export function AuditSection({
                 <td className="py-3 px-3 text-[#4B5565]">
                   <div className="font-medium text-[#111827]">{log.action_summary}</div>
                   {log.details && (
-                    <div className="text-xs text-[#6B7487] font-mono truncate max-w-md mt-0.5">
+                    <div className="text-xs text-[#525B6E] font-mono truncate max-w-md mt-0.5">
                       {log.details}
                     </div>
                   )}
@@ -102,9 +102,9 @@ export function AuditSection({
                   <span
                     className={`text-xs font-mono px-2 py-0.5 rounded-md ${
                       log.status === 'SUCCESS'
-                        ? 'bg-[#F0FDF4] text-[#16A34A]'
+                        ? 'bg-[#F0FDF4] text-[#15803D]'
                         : log.status === 'BLOCKED'
-                        ? 'bg-[#FEF2F2] text-[#DC2626]'
+                        ? 'bg-[#FEF2F2] text-[#B91C1C]'
                         : 'bg-[#FEF3C7] text-[#92400E]'
                     }`}
                   >
