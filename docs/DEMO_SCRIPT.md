@@ -1,6 +1,7 @@
 # 5-Minute Demo Video Script & Walkthrough
 **FinTechathon 2026 | Topic C: Student Tuition Payment Agent**
 
+- **Live Application:** [https://student-tuition-payment-agent.vercel.app/](https://student-tuition-payment-agent.vercel.app/)
 - **Demo Video Recording:** [Watch FinTechathon 2026 Demo Video (Google Drive)](https://drive.google.com/drive/folders/1lggYZhSiE72cKdziaNC_jzMLKfl3iRHt?usp=drive_link)
 - **Target Video Length:** 4 minutes 35 seconds (Strictly under 5 minutes)
 - **Presenters:** Mir Eashan Zaman & Ishmam Mubtasim (American International University-Bangladesh - AIUB)
@@ -65,7 +66,7 @@
 4. Click **"Export Evidence"** to trigger the JSON download.
 
 **Say:**
-> "Here's the dashboard with the transfer history and the 'Why I chose this route' panel. It shows our weights: fifty percent cost, thirty percent speed, twenty percent reliability. On the Audit page, every action is logged with its permission tier and result: successes, blocks, and flags. I can export it as a JSON file, which is part of our evidence."
+> "Here's the dashboard with the transfer history and the 'Why I chose this route' panel. It shows our weights: forty-five percent cost, thirty percent speed, twenty-five percent reliability. On the Audit page, every action is logged with its permission tier, SHA-256 hash chain, and result: successes, blocks, and flags. I can export it as a JSON file, which is part of our evidence."
 
 ---
 

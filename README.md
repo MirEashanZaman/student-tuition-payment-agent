@@ -5,18 +5,20 @@
 
 ---
 
-## Demo Video Walkthrough
+## Live Deployment & Demo
 
+- **Live Web App (PWA):** [https://student-tuition-payment-agent.vercel.app/](https://student-tuition-payment-agent.vercel.app/) (Hosted on **Vercel** + **Render** + **Neon PostgreSQL**, installable via the header **Install app** button)
 - **Official Demonstration Video:** [Watch FinTechathon 2026 Demo Video (Google Drive)](https://drive.google.com/drive/folders/1lggYZhSiE72cKdziaNC_jzMLKfl3iRHt?usp=drive_link)
 - **Companion Walkthrough Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) (4 minutes 35 seconds, with exact Do/Say cues and timing breakdown)
+- **Cloud Deployment Guide:** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ---
 
 ## Key Highlights & Scoring Alignment
 
-- **Task Completion (40%):** Complete end-to-end tuition settlement flow from natural language query (`"Pay my $3,000 tuition from BDT"`), corridor comparison, draft creation, to settlement confirmation and receipt generation.
-- **Security & Compliance (30%):** The API defines and enforces `READ_ONLY`, `DRAFT`, and `EXECUTE` permission tiers, with ownership checks on account and transfer records. The autonomous LLM is blocked from moving money unilaterally. The backend enforces transfer and daily limits and records application audit events.
-- **Innovation & Interaction (30%):** Rich Next.js dark fintech interface with glassmorphism, interactive corridor comparison cards, explainable "Why I chose this route" breakdown, and urgent tuition deadline warnings.
+- **Task Completion (40%):** Complete end-to-end tuition settlement flow from natural language query (`"Pay my $3,000 tuition from BDT"`), multi-objective corridor scoring (**45% Net Landed Cost / 30% Speed / 25% Reliability**), draft creation, atomic settlement confirmation (`SELECT ... FOR UPDATE`), and PDF receipt generation.
+- **Security & Compliance (30%):** Enforces `READ_ONLY`, `DRAFT`, and `EXECUTE` permission tiers with strict ownership checks, compiled per-transfer (400,000 BDT) and daily (1,000,000 BDT) limits, mandatory production Step-Up 2FA OTP, JWT `jti` revocation on logout, concurrent-safe `Idempotency-Key` middleware, fail-closed webhook/TOTP secrets, strict rate limits, full CSP/HSTS headers, and a **SHA-256 hash-chained audit ledger** (`GET /api/audit/verify`). Verified by **94/94 automated Jest tests**.
+- **Innovation & Interaction (30%):** Clean Next.js 14 Ink design system with **flicker-free Light & Dark Mode**, **Installable PWA** (`Install app` button, Service Worker, offline fallback), **100/100 Lighthouse** scores across Performance, Accessibility, Best Practices, and SEO, interactive corridor comparison cards, explainable route breakdowns, and urgent tuition deadline warnings.
 
 ---
 

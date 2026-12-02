@@ -1,8 +1,9 @@
 # Security & Compliance Assessment Report
 **FinTechathon 2026 | International Track — Topic C: Cross-Border & Student Finance Assistant**
 **Project:** Student Tuition Payment Agent
-**Assessment Date:** 2026-10-17
-**Scope:** Repository implementation for the FinTechathon sandbox. This document serves as a comprehensive security self-assessment report detailing the permission tiers architecture, access control enforcement, and the formal known-risk register.
+**Live Application:** [https://student-tuition-payment-agent.vercel.app/](https://student-tuition-payment-agent.vercel.app/)
+**Assessment Date:** 2026-12-02
+**Scope:** Production-hardened repository implementation deployed on Vercel (Frontend + PWA), Render (NestJS API), and Neon (PostgreSQL). This document serves as a comprehensive security self-assessment report detailing the permission tiers architecture, access control enforcement, defense-in-depth hardening, and the formal known-risk register.
 
 ## 1. Executive Summary & Assessment Scope
 
@@ -51,8 +52,10 @@ To prevent autonomous agent hallucination or malicious client abuse from executi
 | `/api/auth/registration` | `POST` | Public | Rate Limited | Student registration & sandbox wallet auto-provisioning (aliases `/api/auth/register`) |
 | `/api/auth/login` | `POST` | Public | Rate Limited | Student credential authentication with scrypt hashing and JWT issuance |
 | `/api/auth/session` | `GET` | `READ_ONLY` | `JwtAuthGuard` | Verifies active JWT bearer token and returns student profile (aliases `/api/auth/me`) |
-| `/api/auth/logout` | `POST` | `READ_ONLY` | `JwtAuthGuard` | Terminates student session and records audit event |
-| `/api/auth/step-up-otp` | `POST` | `EXECUTE` | `StudentScopeGuard` | Issues time-sensitive 6-digit Step-Up 2FA OTP for settlement authorization |
+| `/api/auth/logout` | `POST` | `READ_ONLY` | `JwtAuthGuard` | Revokes JWT `jti` immediately on logout and records audit event |
+| `/api/auth/step-up-otp` | `POST` | `EXECUTE` | `StudentScopeGuard` + Rate Limit (5/5m) | Issues time-sensitive 6-digit Step-Up 2FA OTP (`TOTP_SECRET` fail-closed in production) |
+| `/api/health` | `GET` | Public | None | Live backend and PostgreSQL connectivity probe |
+| `/api/audit/verify` | `GET` | `READ_ONLY` | `JwtAuthGuard` | Verifies SHA-256 cryptographic hash-chain integrity of `audit_log` |
 | `/api/accounts/:id` | `GET` | `READ_ONLY` | `StudentScopeGuard` | Student balance, daily limit, and remaining allowance |
 | `/api/accounts/:id/limits`| `PUT` | `EXECUTE` | `AdminRoleGuard` | Administrative limit adjustment |
 | `/api/accounts/:id/deposit`| `POST` | `EXECUTE` | `AdminRoleGuard` | Administrative account funding |
