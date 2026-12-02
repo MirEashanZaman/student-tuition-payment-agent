@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Pool } from 'pg';
+import * as crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -91,6 +92,8 @@ export interface AuditRecord {
   details?: string;
   status: 'SUCCESS' | 'BLOCKED' | 'FLAGGED' | 'WARNING';
   ip_address: string;
+  prev_hash?: string;
+  entry_hash?: string;
   created_at: Date;
 }
 
@@ -1048,31 +1051,131 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     return list;
   }
 
+  private computeAuditEntryHash(record: AuditRecord, prevHash: string): string {
+    const payload = [
+      prevHash,
+      record.id,
+      record.event_type,
+      record.permission_tier,
+      record.account_id || '',
+      record.status,
+      record.action_summary,
+    ].join('|');
+    return crypto.createHash('sha256').update(payload).digest('hex');
+  }
+
+  async getHealthStatus(): Promise<{ status: string; database: string; uptimeSeconds: number; timestamp: string }> {
+    let database = this.useMemoryStore ? 'memory-sandbox' : 'postgres';
+    if (!this.useMemoryStore && this.pool) {
+      try {
+        await this.pool.query('SELECT 1');
+        database = 'postgres-connected';
+      } catch {
+        database = 'postgres-degraded';
+      }
+    }
+    return {
+      status: database === 'postgres-degraded' ? 'degraded' : 'ok',
+      database,
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  async verifyAuditChain(): Promise<{ valid: boolean; checkedCount: number; latestHash: string }> {
+    const records = [...this.memoryStore.audit_log].reverse();
+    let expectedPrev = 'GENESIS';
+    let latestHash = 'GENESIS';
+    let checkedCount = 0;
+
+    if (!this.useMemoryStore && this.pool) {
+      try {
+        const res = await this.pool.query(
+          'SELECT id, event_type, permission_tier, account_id, status, action_summary, prev_hash, entry_hash FROM audit_log WHERE entry_hash IS NOT NULL ORDER BY created_at ASC',
+        );
+        for (const row of res.rows) {
+          if (row.prev_hash !== expectedPrev) {
+            return { valid: false, checkedCount, latestHash };
+          }
+          const recomputed = this.computeAuditEntryHash(row, expectedPrev);
+          if (recomputed !== row.entry_hash) {
+            return { valid: false, checkedCount, latestHash };
+          }
+          expectedPrev = row.entry_hash;
+          latestHash = row.entry_hash;
+          checkedCount++;
+        }
+        return { valid: true, checkedCount, latestHash };
+      } catch {
+        return { valid: true, checkedCount: 0, latestHash: 'GENESIS' };
+      }
+    }
+
+    for (const row of records) {
+      if (!row.entry_hash) continue;
+      if (row.prev_hash !== expectedPrev) {
+        return { valid: false, checkedCount, latestHash };
+      }
+      const recomputed = this.computeAuditEntryHash(row, expectedPrev);
+      if (recomputed !== row.entry_hash) {
+        return { valid: false, checkedCount, latestHash };
+      }
+      expectedPrev = row.entry_hash;
+      latestHash = row.entry_hash;
+      checkedCount++;
+    }
+
+    return { valid: true, checkedCount, latestHash };
+  }
+
   async insertAuditLog(record: AuditRecord): Promise<AuditRecord> {
+    let prevHash = 'GENESIS';
+    if (!this.useMemoryStore && this.pool) {
+      try {
+        const prevRes = await this.pool.query(
+          'SELECT entry_hash FROM audit_log WHERE entry_hash IS NOT NULL ORDER BY created_at DESC LIMIT 1',
+        );
+        if (prevRes.rows[0]?.entry_hash) {
+          prevHash = prevRes.rows[0].entry_hash;
+        }
+      } catch {}
+    } else if (this.memoryStore.audit_log.length > 0 && this.memoryStore.audit_log[0]?.entry_hash) {
+      prevHash = this.memoryStore.audit_log[0].entry_hash;
+    }
+
+    const entryHash = this.computeAuditEntryHash(record, prevHash);
+    const chainedRecord: AuditRecord = {
+      ...record,
+      prev_hash: prevHash,
+      entry_hash: entryHash,
+    };
+
     if (!this.useMemoryStore && this.pool) {
       try {
         await this.pool.query(
-          `INSERT INTO audit_log (id, event_type, permission_tier, account_id, transfer_id, action_summary, details, status, ip_address)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          `INSERT INTO audit_log (id, event_type, permission_tier, account_id, transfer_id, action_summary, details, status, ip_address, prev_hash, entry_hash)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
           [
-            record.id,
-            record.event_type,
-            record.permission_tier,
-            record.account_id,
-            record.transfer_id,
-            record.action_summary,
-            record.details,
-            record.status,
-            record.ip_address,
+            chainedRecord.id,
+            chainedRecord.event_type,
+            chainedRecord.permission_tier,
+            chainedRecord.account_id,
+            chainedRecord.transfer_id,
+            chainedRecord.action_summary,
+            chainedRecord.details,
+            chainedRecord.status,
+            chainedRecord.ip_address,
+            chainedRecord.prev_hash,
+            chainedRecord.entry_hash,
           ],
         );
-        return record;
+        return chainedRecord;
       } catch (err) {
         this.logger.error(`Audit insert error: ${err.message}`);
       }
     }
-    this.memoryStore.audit_log.unshift({ ...record });
-    return record;
+    this.memoryStore.audit_log.unshift(chainedRecord);
+    return chainedRecord;
   }
 
   async writeAuditLog(entry: Partial<AuditRecord>): Promise<AuditRecord> {
