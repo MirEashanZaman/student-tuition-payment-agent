@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '../../lib/api';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import {
   ShieldCheck,
   ArrowRight,
@@ -177,9 +178,10 @@ export default function RegistrationPage() {
             >
               Sign in
             </Link>
+            <ThemeToggle />
             <Link
               href="/chat"
-              className="h-9 px-4 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-white text-sm font-medium inline-flex items-center gap-2 transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+              className="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium inline-flex items-center gap-2 transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
             >
               <span>Payment studio</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
