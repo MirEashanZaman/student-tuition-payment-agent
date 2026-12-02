@@ -741,6 +741,114 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     return t;
   }
 
+  async confirmTransferAtomically(
+    transferId: string,
+    confirmedAt: Date,
+  ): Promise<{ transfer: TransferRecord; account: AccountRecord }> {
+    if (!this.useMemoryStore && this.pool) {
+      const client = await this.pool.connect();
+      try {
+        await client.query('BEGIN');
+        const transferResult = await client.query(
+          'SELECT * FROM transfers WHERE id = $1 FOR UPDATE',
+          [transferId],
+        );
+        if (!transferResult.rows[0]) {
+          throw new NotFoundException(`Transfer ${transferId} not found`);
+        }
+
+        const transfer = this.formatTransfer(transferResult.rows[0]);
+        if (transfer.status !== 'PENDING_CONFIRMATION') {
+          throw new BadRequestException(
+            `Cannot confirm transfer with status "${transfer.status}". Must be PENDING_CONFIRMATION.`,
+          );
+        }
+
+        const accountResult = await client.query(
+          'SELECT * FROM accounts WHERE id = $1 FOR UPDATE',
+          [transfer.account_id],
+        );
+        if (!accountResult.rows[0]) {
+          throw new NotFoundException('Associated student account not found.');
+        }
+
+        const account = this.formatAccount(accountResult.rows[0]);
+        if (account.balance < transfer.source_amount_bdt) {
+          throw new BadRequestException(
+            `Insufficient balance. Required: ${transfer.source_amount_bdt.toLocaleString()} ${account.currency}, Available: ${account.balance.toLocaleString()} ${account.currency}.`,
+          );
+        }
+
+        const newBalance = +(account.balance - transfer.source_amount_bdt).toFixed(2);
+        const newDailySpent = +(account.daily_spent + transfer.source_amount_bdt).toFixed(2);
+        const newAnnualSpent = +((account.annual_spent || 0) + transfer.source_amount_bdt).toFixed(2);
+
+        const accountUpdate = await client.query(
+          `UPDATE accounts
+           SET balance = $1,
+               daily_spent = $2,
+               annual_spent = $3,
+               updated_at = NOW()
+           WHERE id = $4
+           RETURNING *`,
+          [newBalance, newDailySpent, newAnnualSpent, account.id],
+        );
+        const transferUpdate = await client.query(
+          `UPDATE transfers
+           SET status = 'CONFIRMED', confirmed_at = $1, updated_at = NOW()
+           WHERE id = $2
+           RETURNING *`,
+          [confirmedAt, transferId],
+        );
+
+        await client.query('COMMIT');
+        return {
+          transfer: this.formatTransfer(transferUpdate.rows[0]),
+          account: this.formatAccount(accountUpdate.rows[0]),
+        };
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+
+    const transfer = this.memoryStore.transfers.get(transferId);
+    if (!transfer) {
+      throw new NotFoundException(`Transfer ${transferId} not found`);
+    }
+    if (transfer.status !== 'PENDING_CONFIRMATION') {
+      throw new BadRequestException(
+        `Cannot confirm transfer with status "${transfer.status}". Must be PENDING_CONFIRMATION.`,
+      );
+    }
+
+    const account = this.memoryStore.accounts.get(transfer.account_id);
+    if (!account) {
+      throw new NotFoundException('Associated student account not found.');
+    }
+    if (account.balance < transfer.source_amount_bdt) {
+      throw new BadRequestException(
+        `Insufficient balance. Required: ${transfer.source_amount_bdt.toLocaleString()} ${account.currency}, Available: ${account.balance.toLocaleString()} ${account.currency}.`,
+      );
+    }
+
+    account.balance = +(account.balance - transfer.source_amount_bdt).toFixed(2);
+    account.daily_spent = +(account.daily_spent + transfer.source_amount_bdt).toFixed(2);
+    account.annual_spent = +((account.annual_spent || 0) + transfer.source_amount_bdt).toFixed(2);
+    account.updated_at = new Date();
+    this.memoryStore.accounts.set(account.id, account);
+    this.memoryStore.accounts.set(account.student_id, account);
+
+    transfer.status = 'CONFIRMED';
+    transfer.confirmed_at = confirmedAt;
+    transfer.updated_at = new Date();
+    this.memoryStore.transfers.set(transfer.id, transfer);
+
+    return { transfer, account };
+  }
+
   async rollbackTransferAndRestoreFunds(
     transferId: string,
   ): Promise<{ transfer: TransferRecord; account: AccountRecord }> {
