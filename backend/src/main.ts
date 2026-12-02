@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import * as express from 'express';
+import * as crypto from 'crypto';
 import { AppModule } from './app.module';
 import { ApiRateLimitMiddleware } from './security/api-rate-limit.middleware';
 import { SecurityArmorMiddleware } from './security/security-armor.middleware';
@@ -19,7 +20,13 @@ async function bootstrap() {
   const apiRateLimiter = new ApiRateLimitMiddleware();
   const securityArmor = app.get(SecurityArmorMiddleware);
   server.disable('x-powered-by');
-  app.use((_request, response, next) => {
+  app.use((request, response, next) => {
+    const incomingId = request.headers['x-request-id'];
+    const safeId =
+      typeof incomingId === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(incomingId)
+        ? incomingId
+        : crypto.randomUUID();
+    response.setHeader('X-Request-Id', safeId);
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('X-Frame-Options', 'DENY');
     response.setHeader('X-XSS-Protection', '1; mode=block');
