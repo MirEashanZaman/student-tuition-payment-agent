@@ -25,6 +25,13 @@ function request(options, body) {
 }
 
 async function runSmokeTest() {
+  console.log('0. Checking Backend Health Endpoint...');
+  const healthRes = await request({ hostname: 'localhost', port: 4568, path: '/api/health', method: 'GET' });
+  if (healthRes.status !== 200 || healthRes.data?.status !== 'ok') {
+    throw new Error('Health endpoint failed with status ' + healthRes.status);
+  }
+  console.log('Health verified. Database mode: ' + healthRes.data.database);
+
   console.log('1. Checking Backend Rates Endpoint...');
   const ratesRes = await request({ hostname: 'localhost', port: 4568, path: '/api/rates', method: 'GET' });
   if (ratesRes.status !== 200 || !Array.isArray(ratesRes.data)) {
