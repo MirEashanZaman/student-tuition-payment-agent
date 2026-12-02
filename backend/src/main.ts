@@ -31,6 +31,9 @@ async function bootstrap() {
       "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     );
     response.setHeader('Cache-Control', 'no-store');
+    if (process.env.NODE_ENV === 'production') {
+      response.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
     next();
   });
   const allowedOrigins = new Set(
