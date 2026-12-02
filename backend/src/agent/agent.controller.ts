@@ -19,6 +19,7 @@ import {
 } from '@nestjs/common';
 import { Observable, interval } from 'rxjs';
 import { map } from 'rxjs/operators';
+import * as crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 import {
   IsNotEmpty,
@@ -342,8 +343,13 @@ export class AgentController {
   @UseGuards(JwtAuthGuard, PermissionTierGuard, StudentScopeGuard)
   @RequirePermissionTier(PermissionTier.EXECUTE)
   @Post('accounts/:id/card-deposit')
-  async cardDeposit(@Param('id') id: string, @Body() dto: DepositDto) {
-    return await this.toolsService.depositFunds(id, dto.amountBdt, {
+  async cardDeposit(
+    @Param('id') id: string,
+    @Body() dto: DepositDto,
+    @Req() request: { user: { studentId: string } },
+  ) {
+    const studentId = id === 'me' ? request.user.studentId : id;
+    return await this.toolsService.depositFunds(studentId, dto.amountBdt, {
       cardNumber: dto.cardNumber,
       cardHolder: dto.cardHolder,
       expiryDate: dto.expiryDate,
@@ -581,7 +587,15 @@ export class AgentController {
     @Headers('x-webhook-secret') webhookSecret?: string,
   ) {
     const expectedSecret = process.env.WEBHOOK_SECRET || 'sandbox_webhook_secret';
-    if (webhookSecret && webhookSecret !== expectedSecret) {
+    if (!webhookSecret || typeof webhookSecret !== 'string') {
+      throw new ForbiddenException('Missing webhook signature');
+    }
+    const providedBuf = Buffer.from(webhookSecret, 'utf8');
+    const expectedBuf = Buffer.from(expectedSecret, 'utf8');
+    if (
+      providedBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(providedBuf, expectedBuf)
+    ) {
       throw new ForbiddenException('Invalid webhook signature');
     }
     return await this.toolsService.processClearingWebhook(
@@ -712,16 +726,18 @@ export class AgentController {
   @UseGuards(JwtAuthGuard, PermissionTierGuard, StudentScopeGuard)
   @RequirePermissionTier(PermissionTier.EXECUTE)
   @Post('auth/step-up-otp')
-  async issueStepUpOtp(@Req() request: { user: { studentId: string } }) {
+  async issueStepUpOtp(@Req() request: { ip?: string; user: { studentId: string } }) {
     const result = this.toolsService.generateStepUpOtp();
+    const account = await this.db.getAccountByStudentId(request.user.studentId);
     await this.db.insertAuditLog({
       id: uuidv4(),
       event_type: 'STEP_UP_OTP_ISSUED',
       permission_tier: PermissionTier.EXECUTE,
+      account_id: account?.id,
       action_summary: `Step-up 2FA dynamic OTP issued for ${request.user.studentId}`,
       details: JSON.stringify({ studentId: request.user.studentId, expiresInSeconds: result.expiresInSeconds }),
       status: 'SUCCESS',
-      ip_address: '127.0.0.1',
+      ip_address: request.ip || '127.0.0.1',
       created_at: new Date(),
     });
     return result;
