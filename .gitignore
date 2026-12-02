@@ -36,6 +36,5 @@ Thumbs.db
 *.sw?
 ~$*
 
-# Agency Agents local skills
 .agents/skills/agency-*/
 
