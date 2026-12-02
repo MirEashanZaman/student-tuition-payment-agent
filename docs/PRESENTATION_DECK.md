@@ -2,6 +2,7 @@
 
 **Topic C: Cross-Border & Student Finance Assistant**  
 **Project:** Student Tuition Payment Agent  
+**Live Application:** [https://student-tuition-payment-agent.vercel.app/](https://student-tuition-payment-agent.vercel.app/)  
 **Format:** 10-Minute Presentation Structure & Speaker Script  
 
 > **Note:** `docs/FINTECHATHON_2026_PRESENTATION.pptx` is the primary and official presentation slide deck for competition submission. This document provides the matching slide-by-slide transcript, content layout, and speaker presentation notes.
@@ -42,7 +43,7 @@ Every semester, thousands of international students and their families face majo
   - **Route optimization:** Scores cost, speed, and reliability together.
   - **Deadline sentinel:** Warns when a route may arrive after the tuition due date.
   - **Permission tiers:** The AI can read and draft. Only the student can approve a payment.
-  - **Explainable choices:** Shows why a route won, with weights of 50 / 30 / 20.
+  - **Explainable choices:** Shows why a route won, with weights of 45 / 30 / 25.
 
 **Speaker Notes:**  
 Our solution is an intelligent tuition payment agent built with strict financial engineering guardrails. It calculates optimal remittance corridors using a multi-objective scoring formula across cost, speed, and reliability. Its deadline sentinel actively warns students if a slower route risks missing their university invoice deadline. Crucially, strict permission tiers prevent autonomous fund movement, and explainable breakdowns show students exactly why a corridor was recommended.
@@ -53,14 +54,14 @@ Our solution is an intelligent tuition payment agent built with strict financial
 - **Category:** ARCHITECTURE
 - **Title:** Architecture & Tech Stack
 - **Components:**
-  - **Next.js 14:** Chat & dashboard, Audit viewer, Login
-  - **NestJS API:** Permission guards, Safety rules, Agent tools
-  - **PostgreSQL:** accounts, rates, transfers, audit_log
-  - **LLM agent:** Gemini or offline sandbox
-  - **Production Engineering:** Docker Compose run, GitHub Actions CI, Zod validation, 80 Jest tests
+  - **Next.js 14 (Vercel):** Adaptive Light/Dark UI, Installable PWA, Chat & Dashboard, Audit Viewer, 100/100 Lighthouse
+  - **NestJS API (Render):** Permission guards, Safety rules, Concurrent-safe Idempotency, Step-Up 2FA, Agent tools
+  - **PostgreSQL (Neon):** `accounts`, `rates`, `transfers`, SHA-256 hash-chained `audit_log`
+  - **LLM agent:** Gemini or offline deterministic sandbox
+  - **Production Engineering:** Docker Compose + Render Blueprint, GitHub Actions CI, Zod validation, 94 Jest tests
 
 **Speaker Notes:**  
-Our architecture is built for security, resilience, and testability. The frontend uses Next.js 14 with a high-performance hybrid rendering model and custom dark fintech styling. The backend is a hardened NestJS API implementing permission guards, safety rules, and agent tools. Data is stored in PostgreSQL across four core tables. The AI agent supports Google Gemini or an offline deterministic sandbox, validated by Docker Compose orchestration, GitHub Actions CI, and 80 automated Jest tests.
+Our architecture is built for security, resilience, and testability. The frontend uses Next.js 14 deployed on Vercel with an installable PWA, adaptive light and dark themes, and 100/100 Lighthouse scores. The backend is a hardened NestJS API on Render implementing permission guards, concurrent-safe idempotency, safety rules, and agent tools. Data is stored in Neon PostgreSQL across four core tables including a SHA-256 hash-chained audit ledger. The AI agent supports Google Gemini or an offline deterministic sandbox, validated by Docker Compose orchestration, GitHub Actions CI, and 94 automated Jest tests.
 
 ---
 
