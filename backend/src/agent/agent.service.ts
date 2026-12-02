@@ -235,31 +235,31 @@ Your duties:
 
       let toolResult: any;
       if (toolName === 'getBalance') {
-        toolResult = await this.toolsService.getBalance(args.studentId || studentId);
+        toolResult = await this.toolsService.getBalance(studentId, studentId);
         await this.logAgentAction(
           'AGENT_BALANCE_CHECK',
-          `Balance reviewed for student ${args.studentId || studentId}`,
-          { studentId: args.studentId || studentId, toolName },
-          args.studentId || studentId,
+          `Balance reviewed for student ${studentId}`,
+          { studentId, toolName },
+          studentId,
           'READ_ONLY',
         );
       } else if (toolName === 'compareRoutes') {
         toolResult = await this.toolsService.compareRoutes(
-          args.studentId || studentId,
+          studentId,
           args.amountUsd,
           args.tuitionDeadline,
           args.preference,
         );
         await this.logAgentAction(
           'AGENT_ROUTE_COMPARE',
-          `Route comparison executed for student ${args.studentId || studentId}`,
-          { studentId: args.studentId || studentId, amountUsd: args.amountUsd, tuitionDeadline: args.tuitionDeadline, toolName },
-          args.studentId || studentId,
+          `Route comparison executed for student ${studentId}`,
+          { studentId, amountUsd: args.amountUsd, tuitionDeadline: args.tuitionDeadline, toolName },
+          studentId,
           'READ_ONLY',
         );
       } else if (toolName === 'createTransferDraft') {
         toolResult = await this.toolsService.createTransferDraft(
-          args.studentId || studentId,
+          studentId,
           args.routeId,
           args.amountUsd,
           args.recipientUniversity,
@@ -268,9 +268,9 @@ Your duties:
         );
         await this.logAgentAction(
           'AGENT_TRANSFER_DRAFT',
-          `Transfer draft created for student ${args.studentId || studentId}`,
-          { studentId: args.studentId || studentId, routeId: args.routeId, amountUsd: args.amountUsd, toolName },
-          args.studentId || studentId,
+          `Transfer draft created for student ${studentId}`,
+          { studentId, routeId: args.routeId, amountUsd: args.amountUsd, toolName },
+          studentId,
           'DRAFT',
         );
         suggestedActions.push({
@@ -282,11 +282,15 @@ Your duties:
           },
         });
       } else if (toolName === 'getAuditLog') {
-        toolResult = await this.toolsService.getAuditLog(args.limit || 10);
+        const safeLimit = Math.min(50, Math.max(1, Number(args.limit) || 10));
+        const account = await this.db.getAccountByStudentId(studentId);
+        toolResult = account
+          ? await this.db.getAuditLogsByAccountId(account.id, safeLimit)
+          : [];
         await this.logAgentAction(
           'AGENT_AUDIT_QUERY',
           `Audit log queried for recent events`,
-          { limit: args.limit || 10, toolName },
+          { limit: safeLimit, toolName },
           studentId,
           'READ_ONLY',
         );
