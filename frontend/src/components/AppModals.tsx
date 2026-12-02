@@ -113,7 +113,7 @@ export default function AppModals({
   return (
     <>
       {showLoginModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/50 p-4">
           <div className="bg-white border border-[#111827]/[0.10] rounded-2xl max-w-md w-full shadow-[0_8px_24px_rgba(0,0,0,0.08)] overflow-hidden">
             <div className="bg-white px-6 py-5 border-b border-[#111827]/[0.08] flex justify-between items-start">
               <div>
@@ -245,7 +245,7 @@ export default function AppModals({
       )}
 
       {showTokenInspector && authSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/50 p-4">
           <div className="bg-white border border-[#111827]/[0.10] rounded-2xl max-w-lg w-full shadow-[0_8px_24px_rgba(0,0,0,0.08)] overflow-hidden">
             <div className="px-6 py-5 border-b border-[#111827]/[0.08] flex justify-between items-start">
               <div>
@@ -316,7 +316,7 @@ export default function AppModals({
       )}
 
       {showReceiptModal && selectedReceiptData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/50">
           <div className="bg-white rounded-2xl max-w-xl w-full border border-[#111827]/[0.10] shadow-[0_8px_24px_rgba(0,0,0,0.08)] overflow-hidden max-h-[90vh] flex flex-col">
             <div className="px-6 py-5 border-b border-[#111827]/[0.08] flex items-start justify-between">
               <div>
@@ -433,7 +433,7 @@ export default function AppModals({
       )}
 
       {showDepositModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/50 p-4">
           <div className="bg-white rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] max-w-lg w-full overflow-hidden border border-[#111827]/[0.10] flex flex-col max-h-[90vh]">
             <div className="px-6 py-5 border-b border-[#111827]/[0.08] flex items-start justify-between">
               <div>
@@ -451,7 +451,7 @@ export default function AppModals({
             </div>
 
             <form onSubmit={onExecuteCardDeposit} className="p-6 overflow-y-auto space-y-4 text-xs">
-              <div className="relative rounded-xl bg-gradient-to-b from-[#232325] to-[#141415] p-5 text-[#EDEDED] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+              <div className="relative rounded-xl bg-[#141415] p-5 text-[#EDEDED] border border-white/10">
                 <div className="flex justify-between items-start mb-6">
                   <div>
                     <span className="text-xs text-[#A1A1A6] block">
@@ -655,7 +655,7 @@ export default function AppModals({
       )}
 
       {showInvoiceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/50 p-4">
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)] border border-[#111827]/[0.10] flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-4 border-b border-[#111827]/[0.08]">
               <div>
