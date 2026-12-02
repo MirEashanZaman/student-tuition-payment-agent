@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios';
+import { ZodError } from 'zod';
 import {
   Account,
   RouteComparisonResult,
@@ -43,6 +44,10 @@ apiClient.interceptors.request.use((config) => {
 });
 
 function handleApiError(error: unknown, fallbackMessage: string): never {
+  if (error instanceof ZodError) {
+    const firstIssue = error.issues[0]?.message;
+    throw new Error(firstIssue || fallbackMessage);
+  }
   if (axios.isAxiosError(error)) {
     if (error.code === 'ECONNABORTED') {
       throw new Error('Connection timed out. The server took too long to respond. Please try again.');
@@ -441,11 +446,11 @@ export const api = {
     return this.getSession();
   },
 
-  async logout(studentId?: string): Promise<any> {
+  async logout(): Promise<any> {
     try {
       const token = this.getAuthToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const response = await apiClient.post('/auth/logout', { studentId }, { headers });
+      const response = await apiClient.post('/auth/logout', {}, { headers });
       this.clearAuthToken();
       return response.data;
     } catch (error) {
