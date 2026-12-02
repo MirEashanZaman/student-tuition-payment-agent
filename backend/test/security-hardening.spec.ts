@@ -637,6 +637,47 @@ describe('API rate limiting', () => {
       const oxford = await oxfordRes.json();
       expect(oxford.amountUsd).toBe(4500);
     });
+
+    it('prevents double-spend when two concurrent confirmation requests race on the same draft', async () => {
+      const authHeaders = {
+        Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+        'Content-Type': 'application/json',
+      };
+
+      const draftRes = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          routeId: 'route-edupay-prime',
+          amountUsd: 100,
+          recipientUniversity: 'University of Toronto',
+        }),
+      });
+      expect(draftRes.status).toBe(201);
+      const draft = await draftRes.json();
+
+      const confirmPayload = JSON.stringify({
+        confirmationToken: draft.confirmationToken,
+        userConsent: true,
+        twoFactorPin: '123456',
+      });
+
+      const [res1, res2] = await Promise.all([
+        fetch(`${baseUrl}/transfers/${draft.transferId}/confirm`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: confirmPayload,
+        }),
+        fetch(`${baseUrl}/transfers/${draft.transferId}/confirm`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: confirmPayload,
+        }),
+      ]);
+
+      const statuses = [res1.status, res2.status].sort((a, b) => a - b);
+      expect(statuses).toEqual([201, 400]);
+    });
   });
 
   it('applies an independent higher rate limit to chat requests', () => {
