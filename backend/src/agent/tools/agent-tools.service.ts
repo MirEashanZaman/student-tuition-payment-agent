@@ -117,6 +117,14 @@ export class AgentToolsService {
     return crypto.timingSafeEqual(a, b);
   }
 
+  private getTotpSecret(): string {
+    const configured = process.env.TOTP_SECRET;
+    if (process.env.NODE_ENV === 'production' && (!configured || configured.length < 16)) {
+      throw new BadRequestException('TOTP_SECRET must be configured with at least 16 characters in production.');
+    }
+    return configured || 'FINTECHATHON_2026_TOTP_KEY';
+  }
+
   verifyStepUpPin(twoFactorPin: string): boolean {
     if (!twoFactorPin || typeof twoFactorPin !== 'string') {
       return false;
@@ -128,7 +136,7 @@ export class AgentToolsService {
         return true;
       }
     }
-    const secret = process.env.TOTP_SECRET || 'FINTECHATHON_2026_TOTP_KEY';
+    const secret = this.getTotpSecret();
     const currentCode = this.computeTotpCode(secret, 0);
     const prevCode = this.computeTotpCode(secret, -1);
     const nextCode = this.computeTotpCode(secret, 1);
@@ -140,7 +148,7 @@ export class AgentToolsService {
   }
 
   generateStepUpOtp(): { otp: string; expiresInSeconds: number } {
-    const secret = process.env.TOTP_SECRET || 'FINTECHATHON_2026_TOTP_KEY';
+    const secret = this.getTotpSecret();
     const otp = this.computeTotpCode(secret, 0);
     const ttl = parseInt(process.env.STEP_UP_OTP_TTL_SECONDS || '300', 10);
     return { otp, expiresInSeconds: ttl };
@@ -614,6 +622,12 @@ export class AgentToolsService {
     const validation = PermissionTierValidator.validateToolExecution('confirmTransfer', isUserInitiated);
     if (!validation.allowed) {
       throw new PermissionPolicyException(validation.reason || 'Unauthorized execution tier', validation.tier);
+    }
+
+    const requireMfa =
+      process.env.NODE_ENV === 'production' && process.env.ALLOW_SANDBOX_MFA_BYPASS !== 'true';
+    if (requireMfa && (!twoFactorPin || typeof twoFactorPin !== 'string')) {
+      throw new BadRequestException('Step-up 2FA verification PIN is required in production.');
     }
 
     if (twoFactorPin) {
