@@ -1,6 +1,7 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google';
+import { PwaRegistrar } from '../components/PwaRegistrar';
 
 const ibmPlexSans = IBM_Plex_Sans({
   subsets: ['latin'],
@@ -26,6 +27,16 @@ export const metadata: Metadata = {
   title: 'FinTechathon 2026 | Student Tuition Payment Agent',
   description:
     'Cross-border student tuition payment desk with permission tiers, corridor route scoring, and financial safety limits for international students.',
+  manifest: '/manifest.webmanifest',
+  applicationName: 'Tuition Agent',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Tuition Agent',
+  },
+  icons: {
+    apple: '/icons/apple-touch-icon.png',
+  },
   keywords: [
     'FinTechathon 2026',
     'Student Tuition Payment',
@@ -47,6 +58,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
       <body className="bg-[#F5F7FA] text-[#111827] font-sans antialiased selection:bg-[#0F766E] selection:text-white">
+        <PwaRegistrar />
         {children}
       </body>
     </html>
