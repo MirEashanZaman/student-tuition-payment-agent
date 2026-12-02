@@ -1,5 +1,7 @@
 # Live Deployment Guide (Neon + Render + Vercel)
 
+**Live Production URL:** [https://student-tuition-payment-agent.vercel.app/](https://student-tuition-payment-agent.vercel.app/)
+
 This project is pre-configured for permanent free-tier, HTTPS-enabled production deployment using **Neon** (Serverless PostgreSQL — no 30-day expiry), **Render** (NestJS Backend), and **Vercel** (Next.js Frontend + PWA).
 
 Because Render and Vercel serve over HTTPS automatically, the **Install app** (PWA) button works out of the box on desktop and mobile devices.
