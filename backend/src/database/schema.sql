@@ -67,6 +67,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
   details TEXT,
   status VARCHAR(30) NOT NULL,
   ip_address VARCHAR(64) DEFAULT '127.0.0.1',
+  prev_hash VARCHAR(64),
+  entry_hash VARCHAR(64),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
