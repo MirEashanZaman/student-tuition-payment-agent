@@ -665,4 +665,39 @@ describe('API rate limiting', () => {
     expect(next).toHaveBeenCalledTimes(1);
     expect(response.statusCode).toBe(200);
   });
+
+  it('ignores spoofed X-Forwarded-For headers when TRUST_PROXY is not enabled', () => {
+    const prevTrustProxy = process.env.TRUST_PROXY;
+    delete process.env.TRUST_PROXY;
+    try {
+      const middleware = new ApiRateLimitMiddleware();
+      const response = makeResponse();
+      const next = jest.fn() as NextFunction;
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const spoofedReq = {
+          path: '/api/auth/login',
+          ip: '198.51.100.10',
+          socket: { remoteAddress: '198.51.100.10' },
+          headers: { 'x-forwarded-for': `203.0.113.${attempt + 1}` },
+        } as unknown as Request;
+        middleware.use(spoofedReq, response, next);
+      }
+
+      const sixthReq = {
+        path: '/api/auth/login',
+        ip: '198.51.100.10',
+        socket: { remoteAddress: '198.51.100.10' },
+        headers: { 'x-forwarded-for': '203.0.113.99' },
+      } as unknown as Request;
+      middleware.use(sixthReq, response, next);
+
+      expect(next).toHaveBeenCalledTimes(5);
+      expect(response.statusCode).toBe(429);
+    } finally {
+      if (prevTrustProxy !== undefined) {
+        process.env.TRUST_PROXY = prevTrustProxy;
+      }
+    }
+  });
 });
