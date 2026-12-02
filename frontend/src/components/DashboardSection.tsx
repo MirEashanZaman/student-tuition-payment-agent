@@ -33,7 +33,7 @@ export function DashboardSection({
         <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-center gap-2 mb-2">
-              <span className="text-xs text-[#6B7487]">
+              <span className="text-xs text-[#525B6E]">
                 Available balance
               </span>
               <button
@@ -48,28 +48,28 @@ export function DashboardSection({
               {account ? `${account.balance.toLocaleString()} BDT` : '0 BDT'}
             </div>
           </div>
-          <span className="text-xs text-[#6B7487] mt-2 font-mono tabular-figures">
+          <span className="text-xs text-[#525B6E] mt-2 font-mono tabular-figures">
             ≈ ${account ? (account.approximateUsdEquivalent ?? +(account.balance / 119.5)).toLocaleString() : '0'} USD
           </span>
         </div>
 
         <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
           <div>
-            <span className="text-xs text-[#6B7487] block mb-2">
+            <span className="text-xs text-[#525B6E] block mb-2">
               Remaining daily quota
             </span>
             <div className="text-2xl sm:text-3xl font-medium text-[#111827] font-mono tabular-figures">
               {account ? `${account.remainingDailyLimit.toLocaleString()} BDT` : '0 BDT'}
             </div>
           </div>
-          <span className="text-xs text-[#6B7487] mt-2 font-mono tabular-figures">
+          <span className="text-xs text-[#525B6E] mt-2 font-mono tabular-figures">
             Spent {account ? account.dailySpent.toLocaleString() : '0'} / {account ? account.dailyLimit.toLocaleString() : '0'} BDT
           </span>
         </div>
 
         <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
           <div>
-            <span className="text-xs text-[#6B7487] block mb-2">
+            <span className="text-xs text-[#525B6E] block mb-2">
               Annual student quota
             </span>
             <div className="text-2xl sm:text-3xl font-medium text-[#111827] font-mono tabular-figures">
@@ -78,21 +78,21 @@ export function DashboardSection({
                 : '1,500,000 BDT'}
             </div>
           </div>
-          <span className="text-xs text-[#6B7487] mt-2 font-mono tabular-figures">
+          <span className="text-xs text-[#525B6E] mt-2 font-mono tabular-figures">
             Used {account ? (account.annualSpent || 0).toLocaleString() : '0'} / {(account?.annualLimit || boundaries.annualQuota || 1500000).toLocaleString()} BDT
           </span>
         </div>
 
         <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
           <div>
-            <span className="text-xs text-[#6B7487] block mb-2">
+            <span className="text-xs text-[#525B6E] block mb-2">
               Settled transfers
             </span>
             <div className="text-2xl sm:text-3xl font-medium text-[#111827] font-mono tabular-figures">
               {settledTransfersCount}
             </div>
           </div>
-          <span className="text-xs text-[#6B7487] mt-2 tabular-figures">
+          <span className="text-xs text-[#525B6E] mt-2 tabular-figures">
             {transfers.length} total drafts and operations
           </span>
         </div>
@@ -120,7 +120,7 @@ export function DashboardSection({
               <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
                 <div className="bg-[#0F766E] h-1.5 rounded-full" style={{ width: '45%' }} />
               </div>
-              <p className="text-xs text-[#6B7487] mt-2">
+              <p className="text-xs text-[#525B6E] mt-2">
                 Transfer flat fee, variable margin, and FX spread
               </p>
             </div>
@@ -133,7 +133,7 @@ export function DashboardSection({
               <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
                 <div className="bg-[#111827] h-1.5 rounded-full" style={{ width: '30%' }} />
               </div>
-              <p className="text-xs text-[#6B7487] mt-2">
+              <p className="text-xs text-[#525B6E] mt-2">
                 4-hour express clearing vs 72-hour correspondent wire
               </p>
             </div>
@@ -144,9 +144,9 @@ export function DashboardSection({
                 <span className="font-mono text-[#4B5565] font-medium tabular-figures">25%</span>
               </div>
               <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
-                <div className="bg-[#6B7487] h-1.5 rounded-full" style={{ width: '25%' }} />
+                <div className="bg-[#525B6E] h-1.5 rounded-full" style={{ width: '25%' }} />
               </div>
-              <p className="text-xs text-[#6B7487] mt-2">
+              <p className="text-xs text-[#525B6E] mt-2">
                 Historical campus clearing completion rate
               </p>
             </div>
@@ -159,11 +159,11 @@ export function DashboardSection({
           <h3 className="font-medium text-base text-[#111827]">
             Tuition transfer history
           </h3>
-          <span className="text-xs text-[#6B7487]">Live ledger records</span>
+          <span className="text-xs text-[#525B6E]">Live ledger records</span>
         </div>
 
         {transfers.length === 0 ? (
-          <div className="text-center py-10 text-[#6B7487] text-sm">
+          <div className="text-center py-10 text-[#525B6E] text-sm">
             No transfer records yet. Compare corridors in the Payment Studio to create a draft
           </div>
         ) : (
@@ -200,12 +200,12 @@ export function DashboardSection({
                       <span
                         className={`text-xs font-mono px-2 py-0.5 rounded-md ${
                           tx.status === 'CONFIRMED' || tx.status === 'EXECUTED'
-                            ? 'bg-[#F0FDF4] text-[#16A34A]'
+                            ? 'bg-[#F0FDF4] text-[#15803D]'
                             : tx.status === 'PENDING_CONFIRMATION'
                             ? 'bg-[#FEF3C7] text-[#92400E]'
                             : tx.status === 'ROLLED_BACK'
                             ? 'bg-[#ECEFF4] text-[#4B5565]'
-                            : 'bg-[#FEF2F2] text-[#DC2626]'
+                            : 'bg-[#FEF2F2] text-[#B91C1C]'
                         }`}
                       >
                         {tx.status}
@@ -220,7 +220,7 @@ export function DashboardSection({
                             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#111827] bg-[#ECEFF4] hover:bg-[#E2E8F0] rounded-md transition-colors duration-150 ease-unslop"
                             title="View PDF settlement receipt"
                           >
-                            <FileText className="w-4 h-4 text-[#6B7487]" strokeWidth={1.5} />
+                            <FileText className="w-4 h-4 text-[#525B6E]" strokeWidth={1.5} />
                             <span>Receipt</span>
                           </button>
                         )}
@@ -228,7 +228,7 @@ export function DashboardSection({
                           <button
                             onClick={() => onRollbackTransfer(tx.id, tx.source_amount_bdt)}
                             disabled={rollingBackId === tx.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#DC2626] bg-[#FEF2F2] hover:bg-[#FEE2E2] rounded-md transition-colors duration-150 ease-unslop disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] rounded-md transition-colors duration-150 ease-unslop disabled:opacity-50"
                             title="Execute Saga rollback"
                           >
                             <RotateCcw className={`w-4 h-4 ${rollingBackId === tx.id ? 'animate-spin' : ''}`} strokeWidth={1.5} />
@@ -245,7 +245,7 @@ export function DashboardSection({
                             <span>Cancel</span>
                           </button>
                         ) : (
-                          <span className="text-xs text-[#6B7487] font-mono">Closed</span>
+                          <span className="text-xs text-[#525B6E] font-mono">Closed</span>
                         )}
                       </div>
                     </td>
