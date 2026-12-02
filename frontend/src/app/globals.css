@@ -72,7 +72,8 @@ html.dark body {
   color: var(--ink-primary);
 }
 
-html.dark .bg-\[\#F5F7FA\] {
+html.dark .bg-\[\#F5F7FA\],
+html.dark .bg-\[\#F5F7FA\]\/60 {
   background-color: var(--surface-canvas) !important;
 }
 
@@ -95,7 +96,8 @@ html.dark .bg-\[\#F8FAFC\] {
 
 html.dark .hover\:bg-\[\#ECEFF4\]:hover,
 html.dark .hover\:bg-\[\#ECEFF4\]\/70:hover,
-html.dark .hover\:bg-\[\#E2E8F0\]:hover {
+html.dark .hover\:bg-\[\#E2E8F0\]:hover,
+html.dark .hover\:bg-\[\#F5F7FA\]:hover {
   background-color: var(--surface-hover) !important;
 }
 
@@ -117,14 +119,17 @@ html.dark .bg-\[\#F0FDFA\] {
 
 html.dark .bg-\[\#FEF2F2\],
 html.dark .bg-\[\#FEE2E2\],
-html.dark .hover\:bg-\[\#FEF2F2\]:hover {
+html.dark .hover\:bg-\[\#FEF2F2\]:hover,
+html.dark .hover\:bg-\[\#FEE2E2\]:hover {
   background-color: rgba(239, 68, 68, 0.16) !important;
 }
 
 html.dark .bg-\[\#FEF3C7\],
+html.dark .bg-\[\#FEF3C7\]\/60,
 html.dark .bg-\[\#FEFCE8\],
 html.dark .bg-\[\#FFFBEB\],
-html.dark .bg-\[\#FDE68A\] {
+html.dark .bg-\[\#FDE68A\],
+html.dark .hover\:bg-\[\#FDE68A\]:hover {
   background-color: rgba(217, 119, 6, 0.18) !important;
 }
 
