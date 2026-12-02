@@ -37,6 +37,7 @@ services:
       TOTP_SECRET: ${TOTP_SECRET:-FINTECHATHON_2026_TOTP_KEY}
       STEP_UP_OTP_TTL_SECONDS: ${STEP_UP_OTP_TTL_SECONDS:-300}
       ALLOW_SANDBOX_MFA_BYPASS: "${ALLOW_SANDBOX_MFA_BYPASS:-false}"
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-sandbox_webhook_secret}
     ports:
       - "4568:4568"
     security_opt:
