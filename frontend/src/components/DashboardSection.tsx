@@ -118,7 +118,7 @@ export function DashboardSection({
                 <span className="font-mono text-[#0F766E] font-medium tabular-figures">45%</span>
               </div>
               <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
-                <div className="bg-[#0F766E] h-1.5 rounded-full" style={{ width: '45%' }} />
+                <div className="bg-[#0F766E] h-1.5 rounded-full w-[45%]" />
               </div>
               <p className="text-xs text-[#525B6E] mt-2">
                 Transfer flat fee, variable margin, and FX spread
@@ -131,7 +131,7 @@ export function DashboardSection({
                 <span className="font-mono text-[#111827] font-medium tabular-figures">30%</span>
               </div>
               <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
-                <div className="bg-[#111827] h-1.5 rounded-full" style={{ width: '30%' }} />
+                <div className="bg-[#111827] h-1.5 rounded-full w-[30%]" />
               </div>
               <p className="text-xs text-[#525B6E] mt-2">
                 4-hour express clearing vs 72-hour correspondent wire
@@ -144,7 +144,7 @@ export function DashboardSection({
                 <span className="font-mono text-[#4B5565] font-medium tabular-figures">25%</span>
               </div>
               <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
-                <div className="bg-[#525B6E] h-1.5 rounded-full" style={{ width: '25%' }} />
+                <div className="bg-[#525B6E] h-1.5 rounded-full w-[25%]" />
               </div>
               <p className="text-xs text-[#525B6E] mt-2">
                 Historical campus clearing completion rate
