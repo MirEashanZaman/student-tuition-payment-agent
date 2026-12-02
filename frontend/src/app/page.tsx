@@ -25,13 +25,9 @@ import {
   Download,
   Info,
   Lock,
-  ChevronDown,
-  ChevronUp,
   User,
   Eye,
   EyeOff,
-  Check,
-  RotateCcw,
   X,
   LogOut,
   FileText,
@@ -43,6 +39,9 @@ import {
 } from 'lucide-react';
 import { downloadTuitionReceiptPdf, ReceiptData } from '../lib/pdf-generator';
 import { getFinancialBoundaries } from '../lib/formatters';
+import { OverviewSection } from '../components/OverviewSection';
+import { DashboardSection } from '../components/DashboardSection';
+import { AuditSection } from '../components/AuditSection';
 
 const renderFormattedText = (content: string, isUser = false) => {
   return content.split('\n').map((line, idx) => {
@@ -874,7 +873,7 @@ export default function Home({
     {
       question: 'How does the multi-objective scoring choose the optimal corridor?',
       answer:
-        'Corridors are evaluated using a multi-objective formula: 50% Net Landed Cost (FX spread + flat fees), 30% Settlement Speed, and 20% Historical Rail Reliability. If route arrival exceeds the student tuition deadline, a heavy penalty is applied.',
+        'Corridors are evaluated using a multi-objective formula: 45% Net Landed Cost (FX spread + flat fees), 30% Settlement Speed, and 25% Historical Rail Reliability. If route arrival exceeds the student tuition deadline, a heavy penalty is applied.',
       highlight:
         'Transparent scoring with complete itemized breakdown of FX margins and landing fees.',
     },
@@ -1073,267 +1072,13 @@ export default function Home({
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-8 py-8">
         {activeTab === 'home' && (
-          <div className="space-y-12">
-            <section className="bg-white border border-[#111827]/[0.08] rounded-2xl p-6 sm:p-10 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                <div className="lg:col-span-7 space-y-6">
-                  <div className="font-mono text-xs text-[#6B7487] flex items-center gap-2">
-                    <span>BDT ──▶ USD / CNY / GBP / EUR</span>
-                    <span>·</span>
-                    <span>FinTechathon 2026</span>
-                  </div>
-
-                  <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.02em] text-[#111827] leading-[1.08]">
-                    Send foreign university tuition from Bangladesh with hard safety limits
-                  </h1>
-
-                  <p className="text-base sm:text-lg text-[#4B5565] max-w-xl leading-relaxed">
-                    Compare correspondent banking rails by landed BDT cost and settlement speed, generate transfer drafts, and authorize payments only after human 2FA confirmation.
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                      className="h-11 px-5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-sm inline-flex items-center gap-2 transition-[background-color,transform] duration-150 ease-unslop active:scale-[0.98]"
-                      onClick={() => setActiveTab('chat')}
-                    >
-                      <span>Open payment studio</span>
-                      <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-                    </button>
-
-                    <button
-                      className="h-11 px-5 rounded-lg bg-[#ECEFF4] hover:bg-[#E2E8F0] text-[#111827] border border-[#111827]/[0.08] font-medium text-sm inline-flex items-center gap-2 transition-colors duration-150 ease-unslop"
-                      onClick={() => setActiveTab('dashboard')}
-                    >
-                      <span>View dashboard</span>
-                    </button>
-
-                    <Link
-                      href="/registration"
-                      className="px-2 py-2 text-sm text-[#4B5565] hover:text-[#111827] underline underline-offset-4 transition-colors duration-150 ease-unslop"
-                    >
-                      Register student
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5">
-                  <div className="bg-[#F5F7FA] border border-[#111827]/[0.08] rounded-xl p-6 space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#111827]/[0.08] pb-4">
-                      <div>
-                        <div className="text-xs text-[#6B7487]">Sample clearing quote</div>
-                        <div className="text-sm font-medium text-[#111827] mt-0.5">
-                          University of Toronto
-                        </div>
-                      </div>
-                      <span className="font-mono text-xs text-[#0F766E] bg-white border border-[#111827]/[0.08] px-2.5 py-1 rounded-md">
-                        Rank 1 · EduPay Prime
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between font-mono text-sm">
-                      <div>
-                        <div className="text-xs text-[#6B7487]">Debit (BDT)</div>
-                        <div className="text-xl font-medium text-[#111827] mt-0.5 tabular-figures">358,457 BDT</div>
-                      </div>
-                      <span className="text-[#6B7487] px-2">──▶</span>
-                      <div className="text-right">
-                        <div className="text-xs text-[#6B7487]">Tuition (USD)</div>
-                        <div className="text-xl font-medium text-[#0F766E] mt-0.5 tabular-figures">$3,000 USD</div>
-                      </div>
-                    </div>
-
-                    <div className="bg-white border border-[#111827]/[0.08] rounded-lg p-3 space-y-2 text-xs">
-                      <div className="flex justify-between">
-                        <span className="text-[#6B7487]">Applied FX rate</span>
-                        <span className="font-mono text-[#111827] tabular-figures">119.19 BDT / USD</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#6B7487]">Rail flat fee + margin</span>
-                        <span className="font-mono text-[#111827] tabular-figures">350 BDT + 0.15%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#6B7487]">Estimated arrival</span>
-                        <span className="font-mono text-[#111827]">24 hours · 99% reliability</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-[#4B5565] pt-1">
-                      <span className="flex items-center gap-1.5">
-                        <Lock className="w-4 h-4 text-[#0F766E]" strokeWidth={1.5} />
-                        <span>Human 2FA required before debit</span>
-                      </span>
-                      <span className="font-mono text-[#6B7487]">DRAFT tier</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 mt-8 border-t border-[#111827]/[0.08]">
-                <div>
-                  <div className="text-xs text-[#6B7487]">Per-transfer cap</div>
-                  <div className="text-lg font-medium font-mono text-[#111827] mt-1 tabular-figures">
-                    {boundaries.perTransferLimit.toLocaleString()} {boundaries.defaultCurrency}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-[#6B7487]">Daily spending limit</div>
-                  <div className="text-lg font-medium font-mono text-[#111827] mt-1 tabular-figures">
-                    {boundaries.dailyLimit.toLocaleString()} {boundaries.defaultCurrency}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-[#6B7487]">Permission model</div>
-                  <div className="text-lg font-medium text-[#111827] mt-1">Tri-tier isolation</div>
-                </div>
-                <div>
-                  <div className="text-xs text-[#6B7487]">Settlement guarantee</div>
-                  <div className="text-lg font-medium text-[#111827] mt-1">Saga rollback</div>
-                </div>
-              </div>
-            </section>
-
-            <section>
-              <div className="mb-6">
-                <h2 className="text-2xl font-medium text-[#111827]">
-                  Built for cross-border tuition remittances
-                </h2>
-                <p className="text-sm text-[#4B5565] mt-1">
-                  Three safeguards governing route scoring, permission boundaries, and failure recovery
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
-                  <div>
-                    <div className="font-mono text-xs text-[#6B7487] mb-3">01 · Permissions</div>
-                    <h3 className="text-base font-medium text-[#111827] mb-2">
-                      Tri-tier permission guardrails
-                    </h3>
-                    <p className="text-sm text-[#4B5565] leading-relaxed mb-4">
-                      The agent operates exclusively in READ_ONLY and DRAFT tiers. Moving funds requires explicit human authorization and a 6-digit OTP.
-                    </p>
-                  </div>
-                  <ul className="text-xs text-[#4B5565] space-y-2 pt-4 border-t border-[#111827]/[0.08]">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">READ_ONLY:</strong> Corridor rates and balances</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">DRAFT:</strong> Single-use confirmation token</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">EXECUTE:</strong> Human-confirmed settlement</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
-                  <div>
-                    <div className="font-mono text-xs text-[#6B7487] mb-3">02 · Routing</div>
-                    <h3 className="text-base font-medium text-[#111827] mb-2">
-                      Multi-objective corridor scoring
-                    </h3>
-                    <p className="text-sm text-[#4B5565] leading-relaxed mb-4">
-                      Scores banking rails and clearing corridors by net landed BDT cost, settlement speed, and historical campus reliability.
-                    </p>
-                  </div>
-                  <ul className="text-xs text-[#4B5565] space-y-2 pt-4 border-t border-[#111827]/[0.08]">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">Net cost:</strong> FX spread plus flat rail fee</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">Speed:</strong> 4h express to 72h correspondent</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">Deadlines:</strong> Penalty when arrival exceeds due date</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
-                  <div>
-                    <div className="font-mono text-xs text-[#6B7487] mb-3">03 · Custody</div>
-                    <h3 className="text-base font-medium text-[#111827] mb-2">
-                      Compiled limits and audit trail
-                    </h3>
-                    <p className="text-sm text-[#4B5565] leading-relaxed mb-4">
-                      Hard velocity caps block oversized or injected transfer instructions before database mutation, with Saga rollback on rail failure.
-                    </p>
-                  </div>
-                  <ul className="text-xs text-[#4B5565] space-y-2 pt-4 border-t border-[#111827]/[0.08]">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">Compiled caps:</strong> 400k BDT/tx, 1M BDT/day</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">Saga rollback:</strong> Restores balance on failure</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                      <span><strong className="font-medium text-[#111827]">Audit ledger:</strong> Exportable JSON evidence</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            <section className="bg-white border border-[#111827]/[0.08] rounded-2xl p-6 sm:p-10 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-              <div className="max-w-3xl mb-6">
-                <h2 className="text-2xl font-medium text-[#111827]">
-                  Frequently asked questions
-                </h2>
-                <p className="text-sm text-[#4B5565] mt-1">
-                  Architecture and compliance details for evaluators and students
-                </p>
-              </div>
-
-              <div className="space-y-3 max-w-4xl">
-                {faqItems.map((item, idx) => {
-                  const isOpen = expandedFaq === idx;
-                  return (
-                    <div
-                      key={idx}
-                      className="bg-white border border-[#111827]/[0.08] rounded-xl overflow-hidden"
-                    >
-                      <button
-                        className="w-full text-left p-5 flex items-center justify-between gap-4 hover:bg-[#F5F7FA] transition-colors duration-150 ease-unslop"
-                        onClick={() => setExpandedFaq(isOpen ? null : idx)}
-                      >
-                        <span className="font-medium text-sm sm:text-base text-[#111827] flex items-center gap-3">
-                          <span className="w-7 h-7 rounded-md bg-[#ECEFF4] text-[#4B5565] font-mono text-xs flex items-center justify-center shrink-0 tabular-figures">
-                            0{idx + 1}
-                          </span>
-                          {item.question}
-                        </span>
-                        {isOpen ? (
-                          <ChevronUp className="w-4 h-4 text-[#6B7487] shrink-0" strokeWidth={1.5} />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-[#6B7487] shrink-0" strokeWidth={1.5} />
-                        )}
-                      </button>
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-2 text-sm text-[#4B5565] leading-relaxed border-t border-[#111827]/[0.06] bg-[#F5F7FA]/60">
-                          <p>{item.answer}</p>
-                          {item.highlight && (
-                            <div className="mt-3 p-3 rounded-lg bg-white border border-[#111827]/[0.08] text-[#4B5565] text-xs flex items-center gap-2">
-                              <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
-                              <span>{item.highlight}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
+          <OverviewSection
+            boundaries={boundaries}
+            faqItems={faqItems}
+            expandedFaq={expandedFaq}
+            onToggleFaq={(idx) => setExpandedFaq(expandedFaq === idx ? null : idx)}
+            onNavigateTab={setActiveTab}
+          />
         )}
 
         {activeTab === 'chat' && (
@@ -1935,337 +1680,25 @@ export default function Home({
         )}
 
         {activeTab === 'dashboard' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-center gap-2 mb-2">
-                    <span className="text-xs text-[#6B7487]">
-                      Available balance
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowDepositModal(true)}
-                      className="px-2.5 py-1 bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-xs rounded-md transition-colors duration-150 ease-unslop"
-                    >
-                      Top up
-                    </button>
-                  </div>
-                  <div className="text-2xl sm:text-3xl font-medium text-[#0F766E] font-mono tabular-figures">
-                    {account ? `${account.balance.toLocaleString()} BDT` : '0 BDT'}
-                  </div>
-                </div>
-                <span className="text-xs text-[#6B7487] mt-2 font-mono tabular-figures">
-                  ≈ ${account ? (account.approximateUsdEquivalent ?? +(account.balance / 119.5)).toLocaleString() : '0'} USD
-                </span>
-              </div>
-
-              <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
-                <div>
-                  <span className="text-xs text-[#6B7487] block mb-2">
-                    Remaining daily quota
-                  </span>
-                  <div className="text-2xl sm:text-3xl font-medium text-[#111827] font-mono tabular-figures">
-                    {account ? `${account.remainingDailyLimit.toLocaleString()} BDT` : '0 BDT'}
-                  </div>
-                </div>
-                <span className="text-xs text-[#6B7487] mt-2 font-mono tabular-figures">
-                  Spent {account ? account.dailySpent.toLocaleString() : '0'} / {account ? account.dailyLimit.toLocaleString() : '0'} BDT
-                </span>
-              </div>
-
-              <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
-                <div>
-                  <span className="text-xs text-[#6B7487] block mb-2">
-                    Annual student quota
-                  </span>
-                  <div className="text-2xl sm:text-3xl font-medium text-[#111827] font-mono tabular-figures">
-                    {account
-                      ? `${Math.max(0, (account.annualLimit || boundaries.annualQuota || 1500000) - (account.annualSpent || 0)).toLocaleString()} BDT`
-                      : '1,500,000 BDT'}
-                  </div>
-                </div>
-                <span className="text-xs text-[#6B7487] mt-2 font-mono tabular-figures">
-                  Used {account ? (account.annualSpent || 0).toLocaleString() : '0'} / {(account?.annualLimit || boundaries.annualQuota || 1500000).toLocaleString()} BDT
-                </span>
-              </div>
-
-              <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col justify-between">
-                <div>
-                  <span className="text-xs text-[#6B7487] block mb-2">
-                    Settled transfers
-                  </span>
-                  <div className="text-2xl sm:text-3xl font-medium text-[#111827] font-mono tabular-figures">
-                    {settledTransfersCount}
-                  </div>
-                </div>
-                <span className="text-xs text-[#6B7487] mt-2 tabular-figures">
-                  {transfers.length} total drafts and operations
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-              <h2 className="text-base font-medium text-[#111827] mb-1">
-                Corridor scoring explainability
-              </h2>
-              <p className="text-sm text-[#4B5565] leading-relaxed mb-4">
-                Each remittance corridor is scored across landed BDT cost, settlement speed, and historical clearing reliability before a draft is prepared.
-              </p>
-
-              <div className="bg-[#F5F7FA] border border-[#111827]/[0.06] rounded-xl p-5 space-y-4">
-                <div className="font-mono text-xs sm:text-sm text-[#111827]">
-                  CompositeScore = (0.50 × Cost) + (0.30 × Speed) + (0.20 × Reliability) − DeadlinePenalty
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                  <div className="p-4 rounded-lg bg-white border border-[#111827]/[0.08]">
-                    <div className="flex justify-between text-xs mb-2">
-                      <span className="font-medium text-[#111827]">Net cost weight</span>
-                      <span className="font-mono text-[#0F766E] font-medium tabular-figures">50%</span>
-                    </div>
-                    <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
-                      <div className="bg-[#0F766E] h-1.5 rounded-full" style={{ width: '50%' }} />
-                    </div>
-                    <p className="text-xs text-[#6B7487] mt-2">
-                      Transfer flat fee, variable margin, and FX spread
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-lg bg-white border border-[#111827]/[0.08]">
-                    <div className="flex justify-between text-xs mb-2">
-                      <span className="font-medium text-[#111827]">Speed weight</span>
-                      <span className="font-mono text-[#111827] font-medium tabular-figures">30%</span>
-                    </div>
-                    <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
-                      <div className="bg-[#111827] h-1.5 rounded-full" style={{ width: '30%' }} />
-                    </div>
-                    <p className="text-xs text-[#6B7487] mt-2">
-                      4-hour express clearing vs 72-hour correspondent wire
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-lg bg-white border border-[#111827]/[0.08]">
-                    <div className="flex justify-between text-xs mb-2">
-                      <span className="font-medium text-[#111827]">Reliability weight</span>
-                      <span className="font-mono text-[#4B5565] font-medium tabular-figures">20%</span>
-                    </div>
-                    <div className="w-full bg-[#ECEFF4] rounded-full h-1.5">
-                      <div className="bg-[#6B7487] h-1.5 rounded-full" style={{ width: '20%' }} />
-                    </div>
-                    <p className="text-xs text-[#6B7487] mt-2">
-                      Historical campus clearing completion rate
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-medium text-base text-[#111827]">
-                  Tuition transfer history
-                </h3>
-                <span className="text-xs text-[#6B7487]">Live ledger records</span>
-              </div>
-
-              {transfers.length === 0 ? (
-                <div className="text-center py-10 text-[#6B7487] text-sm">
-                  No transfer records yet. Compare corridors in the Payment Studio to create a draft
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead>
-                      <tr className="border-b border-[#111827]/[0.08] bg-[#F5F7FA] text-[#4B5565]">
-                        <th className="py-3 px-3 font-medium">Transfer ID</th>
-                        <th className="py-3 px-3 font-medium">Date</th>
-                        <th className="py-3 px-3 font-medium">Recipient university</th>
-                        <th className="py-3 px-3 font-medium">Corridor</th>
-                        <th className="py-3 px-3 font-medium text-right">USD amount</th>
-                        <th className="py-3 px-3 font-medium text-right">Total BDT</th>
-                        <th className="py-3 px-3 font-medium">Status</th>
-                        <th className="py-3 px-3 font-medium text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#111827]/[0.06]">
-                      {transfers.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-[#F5F7FA] transition-colors duration-150 ease-unslop">
-                          <td className="py-3 px-3 font-mono font-medium text-[#111827]">{tx.id}</td>
-                          <td className="py-3 px-3 text-[#4B5565] font-mono tabular-figures">
-                            {new Date(tx.created_at).toLocaleDateString()}
-                          </td>
-                          <td className="py-3 px-3 font-medium text-[#111827]">{tx.recipient_university}</td>
-                          <td className="py-3 px-3 text-[#4B5565]">{tx.provider_name.split('(')[0]}</td>
-                          <td className="py-3 px-3 font-mono text-[#111827] text-right tabular-figures">
-                            ${tx.target_amount_usd.toLocaleString()}
-                          </td>
-                          <td className="py-3 px-3 font-mono font-medium text-[#111827] text-right tabular-figures">
-                            {tx.source_amount_bdt.toLocaleString()} BDT
-                          </td>
-                          <td className="py-3 px-3">
-                            <span
-                              className={`text-xs font-mono px-2 py-0.5 rounded-md ${
-                                tx.status === 'CONFIRMED' || tx.status === 'EXECUTED'
-                                  ? 'bg-[#F0FDF4] text-[#16A34A]'
-                                  : tx.status === 'PENDING_CONFIRMATION'
-                                  ? 'bg-[#FEF3C7] text-[#92400E]'
-                                  : tx.status === 'ROLLED_BACK'
-                                  ? 'bg-[#ECEFF4] text-[#4B5565]'
-                                  : 'bg-[#FEF2F2] text-[#DC2626]'
-                              }`}
-                            >
-                              {tx.status}
-                            </span>
-                          </td>
-                          <td className="py-3 px-3 text-right">
-                            <div className="inline-flex items-center gap-2 justify-end">
-                              {(tx.status === 'CONFIRMED' || tx.status === 'EXECUTED') && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleViewReceipt(tx.id)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#111827] bg-[#ECEFF4] hover:bg-[#E2E8F0] rounded-md transition-colors duration-150 ease-unslop"
-                                  title="View PDF settlement receipt"
-                                >
-                                  <FileText className="w-4 h-4 text-[#6B7487]" strokeWidth={1.5} />
-                                  <span>Receipt</span>
-                                </button>
-                              )}
-                              {tx.status === 'CONFIRMED' || tx.status === 'EXECUTED' || tx.status === 'FAILED' ? (
-                                <button
-                                  onClick={() => handleRollbackTransfer(tx.id, tx.source_amount_bdt)}
-                                  disabled={rollingBackId === tx.id}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#DC2626] bg-[#FEF2F2] hover:bg-[#FEE2E2] rounded-md transition-colors duration-150 ease-unslop disabled:opacity-50"
-                                  title="Execute Saga rollback"
-                                >
-                                  <RotateCcw className={`w-4 h-4 ${rollingBackId === tx.id ? 'animate-spin' : ''}`} strokeWidth={1.5} />
-                                  <span>{rollingBackId === tx.id ? 'Rolling back...' : 'Rollback'}</span>
-                                </button>
-                              ) : tx.status === 'PENDING_CONFIRMATION' ? (
-                                <button
-                                  onClick={() => handleRollbackTransfer(tx.id, tx.source_amount_bdt)}
-                                  disabled={rollingBackId === tx.id}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#92400E] bg-[#FEF3C7] hover:bg-[#FDE68A] rounded-md transition-colors duration-150 ease-unslop disabled:opacity-50"
-                                  title="Cancel transfer draft"
-                                >
-                                  <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
-                                  <span>Cancel</span>
-                                </button>
-                              ) : (
-                                <span className="text-xs text-[#6B7487] font-mono">Closed</span>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
+          <DashboardSection
+            account={account}
+            transfers={transfers}
+            settledTransfersCount={settledTransfersCount}
+            rollingBackId={rollingBackId}
+            boundaries={boundaries}
+            onOpenDeposit={() => setShowDepositModal(true)}
+            onViewReceipt={handleViewReceipt}
+            onRollbackTransfer={handleRollbackTransfer}
+          />
         )}
 
         {activeTab === 'audit' && (
-          <div className="bg-white border border-[#111827]/[0.08] p-6 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-              <div>
-                <h2 className="text-lg font-medium text-[#111827]">
-                  Immutable audit trail
-                </h2>
-                <p className="text-xs text-[#4B5565] mt-1">
-                  Append-only record of agent queries, corridor scoring, drafts, safety blocks, and human confirmations
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 bg-[#F5F7FA] p-1 rounded-lg border border-[#111827]/[0.08] text-xs">
-                  <button
-                    onClick={() => setAuditFilter('ALL')}
-                    className={`px-3 py-1 rounded-md transition-colors duration-150 ease-unslop ${
-                      auditFilter === 'ALL' ? 'bg-white text-[#111827] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05)]' : 'text-[#4B5565]'
-                    }`}
-                  >
-                    All
-                  </button>
-                  <button
-                    onClick={() => setAuditFilter('HUMAN')}
-                    className={`px-3 py-1 rounded-md transition-colors duration-150 ease-unslop ${
-                      auditFilter === 'HUMAN' ? 'bg-white text-[#111827] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05)]' : 'text-[#4B5565]'
-                    }`}
-                  >
-                    Confirmations
-                  </button>
-                  <button
-                    onClick={() => setAuditFilter('SECURITY')}
-                    className={`px-3 py-1 rounded-md transition-colors duration-150 ease-unslop ${
-                      auditFilter === 'SECURITY' ? 'bg-white text-[#111827] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05)]' : 'text-[#4B5565]'
-                    }`}
-                  >
-                    Blocks
-                  </button>
-                </div>
-
-                <button
-                  className="h-9 px-3 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 ease-unslop"
-                  onClick={handleExportLogs}
-                >
-                  <Download className="w-4 h-4" strokeWidth={1.5} />
-                  <span>Export</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead>
-                  <tr className="border-b border-[#111827]/[0.08] bg-[#F5F7FA] text-[#4B5565]">
-                    <th className="py-3 px-3 font-medium">Timestamp</th>
-                    <th className="py-3 px-3 font-medium">Permission tier</th>
-                    <th className="py-3 px-3 font-medium">Event type</th>
-                    <th className="py-3 px-3 font-medium">Action summary</th>
-                    <th className="py-3 px-3 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#111827]/[0.06]">
-                  {filteredAuditLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#F5F7FA] transition-colors duration-150 ease-unslop">
-                      <td className="py-3 px-3 text-[#6B7487] font-mono tabular-figures">
-                        {new Date(log.created_at).toLocaleTimeString()}
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-[#ECEFF4] text-[#4B5565]">
-                          {log.permission_tier}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 font-mono text-[#111827]">{log.event_type}</td>
-                      <td className="py-3 px-3 text-[#4B5565]">
-                        <div className="font-medium text-[#111827]">{log.action_summary}</div>
-                        {log.details && (
-                          <div className="text-xs text-[#6B7487] font-mono truncate max-w-md mt-0.5">
-                            {log.details}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`text-xs font-mono px-2 py-0.5 rounded-md ${
-                            log.status === 'SUCCESS'
-                              ? 'bg-[#F0FDF4] text-[#16A34A]'
-                              : log.status === 'BLOCKED'
-                              ? 'bg-[#FEF2F2] text-[#DC2626]'
-                              : 'bg-[#FEF3C7] text-[#92400E]'
-                          }`}
-                        >
-                          {log.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <AuditSection
+            auditFilter={auditFilter}
+            filteredAuditLogs={filteredAuditLogs}
+            onFilterChange={setAuditFilter}
+            onExportLogs={handleExportLogs}
+          />
         )}
       </main>
 
