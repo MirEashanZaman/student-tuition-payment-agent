@@ -49,8 +49,12 @@ async function bootstrap() {
       .map((origin) => origin.trim())
       .filter(Boolean),
   );
+  const isProduction = process.env.NODE_ENV === 'production';
   app.enableCors({
-    origin: (origin, callback) => callback(null, !origin || allowedOrigins.has('*') || allowedOrigins.has(origin)),
+    origin: (origin, callback) => {
+      const wildcardAllowed = !isProduction && allowedOrigins.has('*');
+      callback(null, !origin || wildcardAllowed || allowedOrigins.has(origin));
+    },
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
     credentials: true,
   });
