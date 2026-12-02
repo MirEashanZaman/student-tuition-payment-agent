@@ -729,6 +729,74 @@ describe('API rate limiting', () => {
       expect(secondBody.transferId).toBe(firstBody.transferId);
     });
 
+    it('rejects malformed Idempotency-Key headers with HTTP 400', async () => {
+      const response = await fetch(`${baseUrl}/transfers/draft`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': 'bad key!',
+        },
+        body: JSON.stringify({
+          routeId: 'route-edupay-prime',
+          amountUsd: 100,
+          recipientUniversity: 'University of Toronto',
+        }),
+      });
+      expect(response.status).toBe(400);
+    });
+
+    it('rejects excessive installment counts to prevent resource exhaustion', async () => {
+      const response = await fetch(`${baseUrl}/routes/installments`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          totalAmountUsd: 5000,
+          numInstallments: 5000,
+        }),
+      });
+      expect(response.status).toBe(400);
+    });
+
+    it('fails closed on clearing webhooks in production when WEBHOOK_SECRET is unset', async () => {
+      const prevEnv = process.env.NODE_ENV;
+      const prevSecret = process.env.WEBHOOK_SECRET;
+      process.env.NODE_ENV = 'production';
+      delete process.env.WEBHOOK_SECRET;
+      try {
+        const response = await fetch(`${baseUrl}/webhooks/bank-clearing`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-webhook-secret': 'sandbox_webhook_secret',
+          },
+          body: JSON.stringify({
+            transferId: 'tx-fake-001',
+            status: 'SETTLED',
+          }),
+        });
+        expect(response.status).toBe(403);
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+        if (prevSecret !== undefined) {
+          process.env.WEBHOOK_SECRET = prevSecret;
+        }
+      }
+    });
+
+    it('strips password_hash from sandbox export-logs response', async () => {
+      const response = await fetch(`${baseUrl}/sandbox/export-logs`, {
+        headers: { Authorization: `Bearer ${tokenFor('STU-ADMIN', 'ADMIN')}` },
+      });
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.accountSummary).toBeDefined();
+      expect(data.accountSummary.password_hash).toBeUndefined();
+    });
+
     it('exposes /api/health and verifies cryptographic audit hash chain via /api/audit/verify', async () => {
       const healthRes = await fetch(`${baseUrl}/health`);
       expect(healthRes.status).toBe(200);
