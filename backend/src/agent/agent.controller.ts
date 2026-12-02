@@ -78,6 +78,7 @@ export class CompareRoutesDto {
 
   @IsNumber()
   @Min(50)
+  @Max(1000000)
   amountUsd: number;
 
   @IsDateString()
@@ -98,10 +99,13 @@ export class CompareRoutesDto {
 export class PlanInstallmentDto {
   @IsNumber()
   @Min(50)
+  @Max(1000000)
   totalAmountUsd: number;
 
   @IsOptional()
   @IsNumber()
+  @Min(2)
+  @Max(12)
   numInstallments?: number;
 
   @IsOptional()
@@ -110,6 +114,7 @@ export class PlanInstallmentDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   routeId?: string;
 }
 
@@ -126,6 +131,7 @@ export class CreateDraftDto {
 
   @IsNumber()
   @Min(50)
+  @Max(1000000)
   amountUsd: number;
 
   @IsString()
@@ -234,6 +240,7 @@ export class DepositDto {
 export class UpdateDailyLimitDto {
   @IsNumber()
   @Min(1)
+  @Max(50000000)
   dailyLimitBdt: number;
 
   @IsString()
@@ -591,7 +598,11 @@ export class AgentController {
     @Body() dto: ClearingWebhookDto,
     @Headers('x-webhook-secret') webhookSecret?: string,
   ) {
-    const expectedSecret = process.env.WEBHOOK_SECRET || 'sandbox_webhook_secret';
+    const configuredSecret = process.env.WEBHOOK_SECRET;
+    if (process.env.NODE_ENV === 'production' && (!configuredSecret || configuredSecret.length < 16)) {
+      throw new ForbiddenException('Webhook secret is not configured.');
+    }
+    const expectedSecret = configuredSecret || 'sandbox_webhook_secret';
     if (!webhookSecret || typeof webhookSecret !== 'string') {
       throw new ForbiddenException('Missing webhook signature');
     }
@@ -724,10 +735,11 @@ export class AgentController {
     const logs = await this.db.getAuditLogs(500);
     const transfers = await this.db.getTransfersByStudentId('STU-2026-BDT01');
     const account = await this.db.getAccountByStudentId('STU-2026-BDT01');
+    const safeAccount = account ? { ...account, password_hash: undefined } : null;
 
     return {
       exportedAt: new Date().toISOString(),
-      accountSummary: account,
+      accountSummary: safeAccount,
       transferCount: transfers.length,
       transfers,
       auditLogCount: logs.length,
