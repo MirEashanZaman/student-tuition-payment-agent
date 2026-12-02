@@ -283,10 +283,10 @@ export function OverviewSection({
                   )}
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-5 pt-2 text-sm text-[#4B5565] leading-relaxed border-t border-[#111827]/[0.06] bg-[#F5F7FA]/60">
-                    <p>{item.answer}</p>
+                  <div className="px-5 pb-5 pt-3 text-sm text-[#111827] leading-relaxed border-t border-[#111827]/[0.06] bg-[#F5F7FA]">
+                    <p className="text-[#111827]">{item.answer}</p>
                     {item.highlight && (
-                      <div className="mt-3 p-3 rounded-lg bg-white border border-[#111827]/[0.08] text-[#4B5565] text-xs flex items-center gap-2">
+                      <div className="mt-3 p-3 rounded-lg bg-white border border-[#111827]/[0.08] text-[#111827] text-xs flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={1.5} />
                         <span>{item.highlight}</span>
                       </div>
