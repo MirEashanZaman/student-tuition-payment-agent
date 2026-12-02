@@ -567,6 +567,76 @@ describe('API rate limiting', () => {
       });
       expect(secondRollback.status).toBe(400);
     });
+
+    it('rejects bank-clearing webhooks when x-webhook-secret header is missing or invalid', async () => {
+      const missingRes = await fetch(`${baseUrl}/webhooks/bank-clearing`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transferId: 'tx-nonexistent',
+          status: 'SETTLED',
+        }),
+      });
+      expect(missingRes.status).toBe(403);
+
+      const invalidRes = await fetch(`${baseUrl}/webhooks/bank-clearing`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-webhook-secret': 'wrong-secret',
+        },
+        body: JSON.stringify({
+          transferId: 'tx-nonexistent',
+          status: 'SETTLED',
+        }),
+      });
+      expect(invalidRes.status).toBe(403);
+    });
+
+    it('resolves /accounts/me/card-deposit to the authenticated student account', async () => {
+      const depositRes = await fetch(`${baseUrl}/accounts/me/card-deposit`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ amountBdt: 5000 }),
+      });
+      expect(depositRes.status).toBe(201);
+      const account = await depositRes.json();
+      expect(account.studentId).toBe('STU-2026-BDT01');
+    });
+
+    it('extracts accurate tuition amounts from university invoices instead of matching academic years', async () => {
+      const authHeaders = {
+        Authorization: `Bearer ${tokenFor('STU-2026-BDT01')}`,
+        'Content-Type': 'application/json',
+      };
+
+      const tsinghuaRes = await fetch(`${baseUrl}/invoice/extract`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          invoiceText:
+            'Tsinghua University International Student Office\nFall 2026 Tuition Demand Notice\nPayable Amount: 40000 CNY (~$5800 USD)\nTuition Deadline: 2026-10-31',
+        }),
+      });
+      expect(tsinghuaRes.status).toBe(201);
+      const tsinghua = await tsinghuaRes.json();
+      expect(tsinghua.amountUsd).toBe(5800);
+
+      const oxfordRes = await fetch(`${baseUrl}/invoice/extract`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          invoiceText:
+            'University of Oxford Bursar Office\nTuition Fee Schedule Academic Year 2026\nAmount Due: $4,500 USD\nPayment Deadline: 2026-12-01',
+        }),
+      });
+      expect(oxfordRes.status).toBe(201);
+      const oxford = await oxfordRes.json();
+      expect(oxford.amountUsd).toBe(4500);
+    });
   });
 
   it('applies an independent higher rate limit to chat requests', () => {
