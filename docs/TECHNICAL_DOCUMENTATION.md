@@ -1,15 +1,16 @@
 # Technical Documentation: Cross-Border Student Tuition Payment Agent
 **FinTechathon 2026 | International Track — Topic C: Cross-Border & Student Finance Assistant**
+**Live Production URL:** [https://student-tuition-payment-agent.vercel.app/](https://student-tuition-payment-agent.vercel.app/)
 
-> **Official Submission Document:** The official technical documentation deliverable is [docs/TECHNICAL_DOCUMENTATION.pdf](TECHNICAL_DOCUMENTATION.pdf) with rendered formulas and architecture diagrams. This Markdown file serves as the version-controlled source.
+> **Official Submission Document:** The official technical documentation deliverable is [docs/TECHNICAL_DOCUMENTATION.pdf](TECHNICAL_DOCUMENTATION.pdf) with rendered formulas and architecture diagrams. This Markdown file serves as the up-to-date, version-controlled source.
 
 ---
 
 ## 1. Executive Summary & Architecture Overview
 
-The **Student Tuition Payment Agent** is an autonomous, security-first financial assistant engineered specifically for international students paying foreign university tuition from Bangladesh (BDT). 
+The **Student Tuition Payment Agent** is an autonomous, security-first financial assistant engineered specifically for international students paying foreign university tuition from Bangladesh (BDT). It is deployed live across **Vercel** (Next.js 14 Frontend + Installable PWA with adaptive Light/Dark mode and 100/100 Lighthouse scores), **Render** (Hardened NestJS Docker API), and **Neon** (Managed Serverless PostgreSQL with automatic TLS).
 
-Traditional cross-border tuition remittances suffer from opaque exchange-rate markups, hidden wire intermediary fees, and delayed settlements that risk university enrollment holds. Our system addresses these pain points by pairing an **Autonomous LLM Agent (Google Gemini API with Offline Sandbox Fallback)** with a **strict NestJS Policy Engine**, a **Multi-Objective Corridors Scoring Engine**, and an **Append-Only PostgreSQL Audit Trail**.
+Traditional cross-border tuition remittances suffer from opaque exchange-rate markups, hidden wire intermediary fees, and delayed settlements that risk university enrollment holds. Our system addresses these pain points by pairing an **Autonomous LLM Agent (Google Gemini API with Offline Sandbox Fallback)** with a **strict NestJS Policy Engine** (JWT `jti` revocation, concurrent-safe `Idempotency-Key`, mandatory production Step-Up 2FA, strict rate limiting), a **Multi-Objective Corridors Scoring Engine (45% Cost / 30% Speed / 25% Reliability)**, atomic PostgreSQL settlement (`SELECT ... FOR UPDATE`), and a **SHA-256 Hash-Chained PostgreSQL Audit Trail** verified by **94/94 automated Jest tests**.
 
 ### Architecture Diagram
 
